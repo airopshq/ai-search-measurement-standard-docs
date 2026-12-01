@@ -17,6 +17,8 @@ Shared pages have one copy that covers every version. The research papers have t
 
 ## Where things live
 
+Paths are relative to `docs-site/`, so `src/lib/versions.ts` is `docs-site/src/lib/versions.ts` from the repository root.
+
 | File | What it does |
 | --- | --- |
 | `src/lib/versions.ts` | The list of versions and the URL helpers. **The one place to change when adding or publishing a version.** |
