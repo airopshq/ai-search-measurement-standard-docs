@@ -4,8 +4,6 @@ The documentation for the AI Search Measurement Standard (ASMS), an open, workin
 
 This repository holds the docs and is the home for public discussion of the standard in [GitHub Discussions](https://github.com/airopshq/ai-search-measurement-standard-docs/discussions).
 
-**Status:** working draft, not an adopted industry standard. AI Search Impressions estimate weighted exposure, not logged impressions, unique people, revenue, or causal lift. All example datasets and diagrams are constructed examples.
-
 ## Run locally
 
 Requires Node.js 24 (pinned in `mise.toml`).
