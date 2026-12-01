@@ -1,0 +1,43 @@
+.list {
+  list-style: none;
+  margin: 2px 0 8px 0;
+  padding: 0 0 0 14px;
+  display: flex;
+  flex-direction: column;
+}
+.list li[data-depth='3'] { padding-left: 10px; }
+.list li[data-depth='4'] { padding-left: 20px; }
+.link {
+  position: relative;
+  display: block;
+  padding: 6px 8px 9px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--docs-muted, var(--docs-ink));
+  opacity: 0.6;
+  text-decoration: none;
+  border-radius: 0;
+  transition: color 160ms ease, opacity 160ms ease;
+}
+.link:hover, .link[data-current] { opacity: 1; color: var(--docs-ink); background: transparent; text-decoration: none; }
+.link[data-current] { font-weight: 500; }
+
+/* Hairline under every heading, barely there. The section in view gets an ink bar on top of its
+   hairline that fills with reading progress. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 8px;
+  bottom: 3px;
+  height: 1px;
+  background: color-mix(in srgb, var(--docs-ink) 9%, transparent);
+}
+.link[data-read]::after {
+  background: color-mix(in srgb, var(--docs-ink) 22%, transparent);
+}
+.link[data-current]::after {
+  height: 2px;
+  bottom: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(var(--docs-ink), var(--docs-ink)) left / calc(var(--p, 0) * 100%) 100% no-repeat, color-mix(in srgb, var(--docs-ink) 9%, transparent);
+}

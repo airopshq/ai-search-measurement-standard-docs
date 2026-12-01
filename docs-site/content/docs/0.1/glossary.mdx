@@ -1,0 +1,31 @@
+---
+title: Glossary
+description: Definitions for the terms used in this working AI search measurement framework.
+---
+
+| Term | Definition |
+| --- | --- |
+| Answer | A response returned by an answer engine to a tracked prompt. A tracked answer is not necessarily the answer a real user received. |
+| Answer transfer | Assumption that answer outcomes collected for a tracked prompt approximate outcomes for real messages assigned to that prompt. |
+| Attribution | Assignment of observed visits or outcomes to recorded touchpoints under a rule. Does not establish incremental causality. |
+| Brand score | Weighted score for how a brand appears in answers; this framework gives full credit to recommendations and declared partial credit to positive/neutral mention-only states. |
+| Topic / category | Product category within an explicit scope (region, language, answer engine and exclusions). Each question inside it carries a question area and a funnel stage. Changing scope changes the estimand. |
+| Question area | A group of buyer questions inside a topic about the same decision, such as baggage or loyalty programs. Areas organize the inventory and reports; they are not separate topics. |
+| Funnel stage | One of four fixed stages of the buyer journey carried by every question: awareness, consideration, evaluation, purchase. |
+| Estimated exposure | Modeled estimate combining demand and brand appearance. Not an actual platform-logged impression count. |
+| Incrementality | Additional outcome caused by an intervention relative to a credible counterfactual. Requires an appropriate experimental or quasi-experimental design. |
+| IPF / raking | Iterative proportional fitting: reweighting a distribution to match specified marginal targets. It depends on supported cells and does not repair unobserved selection or infer an unknown joint distribution. |
+| MMM | Marketing mix modeling: time-series/statistical modeling of business outcomes against channel activity and controls. Its contribution estimates are conditional on model specification, not automatically causal. |
+| Mention | Brand appears in an answer. Mention alone does not imply endorsement or recommendation. |
+| Message | A user-submitted message counted in the defined panel frame. Message volume is not unique people or sessions. |
+| Panel | A recruited group whose activity is observed under a stated consent and capture setup. Coverage may differ by device, usage, and population. |
+| Prompt | Canonical question in the fixed inventory; real messages are matched to prompts under explicit intent rules. |
+| Prompt volume | Estimated number of eligible messages assigned to a prompt for a specified population, surface, and period. |
+| Recommendation | Answer explicitly presents or endorses the brand as a suggested choice under the labeling policy. It is distinct from a bare mention. |
+| Retrieval | Candidate-finding step, often based on similarity. Retrieval rank is not a calibrated probability of semantic match. |
+| Score smoothing | Stabilization of sparse observed answer-state rates using a declared prior. It reduces volatility but does not add observed answers or eliminate uncertainty. |
+| Topic mapping | Defining the topic’s scope, its buyer questions by question area and funnel stage, and the fixed prompt inventory. |
+| Unmatched message | Eligible panel message not assigned to any prompt. It remains in the denominator when estimating prompt share of all eligible messages. |
+| Validation | Evidence checking a specific component or interpretation. A test of instrument behavior does not establish population representativeness or causality. |
+| Weighted demand | Aggregation where each prompt contributes in proportion to its estimated message volume, rather than each prompt receiving equal weight. |
+| AI Search Impressions | Estimated prompt volume multiplied by a brand score, summed across prompts for a category and period. Decimal values are weighted exposure impressions, not event counts. |

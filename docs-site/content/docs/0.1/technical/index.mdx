@@ -1,0 +1,46 @@
+---
+title: Technical methodology
+description: Follow the calculation from eligible messages to AI Search Impressions.
+---
+
+An AI Search Impression answers a simple question: how often did people see this brand in AI answers? Nobody logs that number for us, so we build it from two estimates. The first is how often a question gets asked. The second is how the brand shows up when an engine answers it.
+
+Take one prompt. If people send it about 1,000 times a month and the brand earns a score of 0.20 in the answers, that prompt contributes 200 AI Search Impressions. A category is just the sum over its prompts:
+
+$$
+U_{gp}=\sum_{k\in K_g}\widehat V_{kp}\,\widetilde C_{kp}
+$$
+
+$U_{gp}$ is the AI Search Impressions for category $g$ in period $p$. For each prompt $k$ in the category's fixed prompt set $K_g$, we multiply its estimated demand $\widehat V_{kp}$ by its brand score $\widetilde C_{kp}$ and add up the results. Popular questions count for more, and a question nobody asks contributes nothing, however well the brand does in its answers.
+
+## The calculation
+
+First, topic mapping fixes the prompts both lanes use. After that, demand and brand scores are estimated separately. Demand comes from panel messages and ends as a weekly volume per prompt. Scores come from tracked answers and end as a score per prompt and week. The last stage multiplies the two.
+
+<Figure wide name="method-overview" alt="The calculation in the same order as the stage map. Topics: buyer questions sorted by question area and funnel stage, then the same prompts locked for the whole period. The topics lane branches. Demand runs along the top: real panel messages that ask the same thing as a prompt are matched to it, a review moves a false match out and a missed one in, two panels are pooled and weighted to everyone, and each month is spread over its days, with quieter weekends, then the days of each week are stacked into a weekly total. Brand answers run along the bottom: each answer to a prompt is labelled by how the brand shows up, recommends, positive, neutral or not mentioned, and each week gets a score that is steadied when a week has few answers. Both lanes meet in Combine: one block per prompt, demand wide and score tall, adds up to one total per week, exported as a CSV for the model." />
+
+| Stage | What happens |
+|---|---|
+| **Topics** | **Which questions are measured?** |
+| [Map topics and generate prompts](/docs/technical/topic-mapping) | Define the topic as a category within a scope, write buyer questions from real signals with a question area and funnel stage, and decide which prompt variants to track |
+| [Freeze prompts and period](/docs/technical/question-history) | Keep one prompt set for the whole window, and pick a window the answer history supports |
+| **Demand** | **How often is the question asked?** |
+| [Match and assign messages](/docs/technical/matching) | Find the panel messages that ask the same thing, and give each one to at most one prompt |
+| [Correct matching mistakes](/docs/technical/matching-correction) | Review accepted and rejected candidates and correct the count |
+| [Combine panels and scale](/docs/technical/panel-normalization) | Pool the panels, reweight them to the population, and scale to a monthly volume |
+| [Split months into weeks](/docs/technical/weekly-allocation) | Spread each month over its days and add them into weeks |
+| **Brand answers** | **How does the brand show up?** |
+| [Collect and classify answers](/docs/technical/answer-states) | Collect the tracked answers and put each one in exactly one state |
+| [Score and smooth](/docs/technical/answer-scores) | Turn the states into a score and steady noisy periods |
+| **Combine** | **Demand times score, added up** |
+| [Aggregate and export](/docs/technical/aggregation-export) | Multiply prompt by prompt, add up the category, and export |
+
+Each of these pages starts with a map of the stages. Two more pages sit beside the main path: [instrument validation](/docs/technical/instrument-validation) tests whether tracked answers behave like real ones, and the [worked example](/docs/technical/worked-example) runs one dataset through the whole calculation. Symbols are collected in the [notation reference](/docs/technical/notation).
+
+## Two different kinds of data
+
+The two halves of the formula come from different places. Demand comes from panel messages: real requests that real people sent to an AI assistant. Brand scores come from tracked answers: responses we collect ourselves by asking an engine our chosen prompts on a schedule.
+
+Multiplying them assumes that our tracked answers look like the answers those real people received. That assumption is reasonable for many prompts and worth testing for any of them, which is what the [instrument validation](/docs/technical/instrument-validation) chapter is about. The result is an estimate of weighted exposure. It doesn't tell you how many unique people saw the brand, and it doesn't say what that exposure was worth to the business.
+
+Every interactive example and downloadable dataset on this site uses constructed inputs. They're there to teach the calculation, not to report anyone's performance.

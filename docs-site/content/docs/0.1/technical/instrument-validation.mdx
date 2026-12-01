@@ -1,0 +1,139 @@
+---
+title: Instrument validation
+description: Test whether the tracked prompts behave like the questions people really ask, and read the results without mistaking a wide interval for agreement.
+---
+
+Every brand score rests on one assumption: when we ask an engine our tracked prompt, it answers roughly the way it answers the people who ask the same thing in their own words. The prompts are a measuring instrument, and like any instrument they need checking. This page covers how to set up that check, how precise its results are, and how to read them.
+
+The common mistake is in the reading. "No significant difference" sounds like the two versions agree, but with few answers it mostly means we don't know yet. To claim agreement, we have to show that any difference is smaller than a margin we chose in advance.
+
+## Set up the test
+
+### Decide what you're testing
+
+Three claims are easy to blur, and each needs its own evidence:
+
+- **Question coverage:** the inventory includes the information needs that matter.
+- **Instrument coverage:** every planned combination of question, audience and context is in the set.
+- **Behavioral transfer:** tracked prompts get the same kind of answers as the prompts people actually send.
+
+This page is about the third. None of the three shows that results describe a whole population; that would need a sampling frame and weights.
+
+### Freeze it before collecting
+
+Before the first answer comes in, fix and version the topic scope, the prompt inventory, the engine and platform, region and locale, how often each prompt repeats, the exclusions, and the analysis plan, including the margin.
+
+### Change one thing at a time
+
+A comparison changes one thing and holds everything else fixed. The change can be the audience, the situation described, short against detailed wording, a generated prompt against a matched real one, or a base question against a fully specified one. The information need, engine, locale, region, collection path and repeat policy stay the same. Real prompts used for comparison are screened for duplicates, fragments, personal information and brand names that give the answer away.
+
+Analyze each platform and question on its own. A pooled rate can hide two effects that cancel out, or a shift in which questions dominate the pool.
+
+## Read the results
+
+### How precise is one rate?
+
+Say 30 of 100 answers mention the brand, so the observed rate is $\hat p=30/100=0.30$, where $n=100$ is the number of answers. With 100 answers the true rate could easily be a few points away. The Wilson interval says how far, and it stays sensible for rates near 0 or 1. For a two-sided 90% interval, the normal quantile is $z=1.645$:
+
+$$
+\text{center}=\frac{\hat p+\nicefrac{z^2}{2n}}{1+\nicefrac{z^2}{n}},
+\qquad
+\text{half-width}=\frac{z\sqrt{\nicefrac{\hat p(1-\hat p)}{n}+\nicefrac{z^2}{4n^2}}}{1+\nicefrac{z^2}{n}} .
+$$
+
+The center is pulled slightly toward 50%, which keeps the interval inside 0 to 1 for rare or near-certain outcomes. The half-width shrinks roughly like $1/\sqrt n$. For 30 of 100, the interval runs from 23.1% to 38.0%.
+
+<Motion
+  name="wilson-animated"
+  still="validation-wilson"
+  width={772}
+  height={262}
+  alt="Animation: 90% Wilson intervals for a rate of about 30% at three sample sizes open out from their point estimates. With 8 of 25 answers the interval runs from 19.1% to 48.4%, plus or minus 14.7 points. With 30 of 100 it runs from 23.1% to 38.0%, plus or minus 7.5 points. With 120 of 400 it runs from 26.4% to 33.9%, plus or minus 3.8 points. Four times the answers gives about half the width."
+  steps={[
+    { label: 'Scale', at: 0, until: 1.2 },
+    { label: '25 answers', at: 1.7, until: 3.6 },
+    { label: '100 answers', at: 4.3, until: 6.2 },
+    { label: '400 answers', at: 6.9, until: 9.0 },
+    { label: 'Half the width', at: 10.1, until: 11.8 },
+  ]}
+/>
+
+### Compare two prompt versions
+
+To compare two versions, say a generated prompt and a matched real prompt, look at the difference in their observed rates, $\Delta=\hat p_{\mathrm{gen}}-\hat p_{\mathrm{real}}$, and put an interval around it. The Newcombe method builds it from the two Wilson intervals $[\mathrm{lo}_{\mathrm{gen}},\mathrm{hi}_{\mathrm{gen}}]$ and $[\mathrm{lo}_{\mathrm{real}},\mathrm{hi}_{\mathrm{real}}]$, where lo is the lower end and hi the upper end:
+
+$$
+\text{lower}=\Delta-\sqrt{(\hat p_{\mathrm{gen}}-\mathrm{lo}_{\mathrm{gen}})^2+(\mathrm{hi}_{\mathrm{real}}-\hat p_{\mathrm{real}})^2},
+\qquad
+\text{upper}=\Delta+\sqrt{(\mathrm{hi}_{\mathrm{gen}}-\hat p_{\mathrm{gen}})^2+(\hat p_{\mathrm{real}}-\mathrm{lo}_{\mathrm{real}})^2}.
+$$
+
+The lower end combines how low the generated rate could plausibly be with how high the real rate could be; the upper end does the reverse.
+
+### Equivalent, different or inconclusive
+
+Before seeing any results, choose a margin $\delta$: the largest difference you would be willing to ignore. The difference interval then gives one of three verdicts:
+
+| The difference interval | Verdict |
+|---|---|
+| lies entirely inside $[-\delta,+\delta]$ | **Equivalent:** any difference is too small to matter |
+| lies entirely beyond $+\delta$ or $-\delta$ | **Different:** the versions differ by more than the margin |
+| crosses a boundary | **Inconclusive:** the data can't tell yet |
+
+<Motion
+  name="equivalence-animated"
+  still="validation-equivalence"
+  width={772}
+  height={302}
+  alt="Animation: a margin of plus or minus 10 percentage points, set in advance, is shaded around zero. Difference intervals open out one at a time. An interval from minus 4 to plus 6 lies inside the margin: equivalent. An interval from plus 12 to plus 19 lies beyond it: different. An interval from minus 2 to plus 14 crosses the boundary: inconclusive. The worked example, a difference of plus 2 points with an interval from minus 8.5 to plus 12.4, also crosses the boundary and is inconclusive."
+  steps={[
+    { label: 'Axis', at: 0, until: 1.1 },
+    { label: 'Margin', at: 1.4, until: 2.8 },
+    { label: 'Equivalent', at: 3.4, until: 5.0 },
+    { label: 'Different', at: 5.6, until: 7.3 },
+    { label: 'Inconclusive', at: 7.9, until: 9.5 },
+    { label: 'Worked example', at: 10.1, until: 12.4 },
+    { label: 'Read it', at: 12.6, until: 13.8 },
+  ]}
+/>
+
+The trap is the third row. An interval that contains zero isn't evidence that the versions match; it may just be wide.
+
+#### A worked decision
+
+The margin is ±10 percentage points. Generated prompts mention the brand in 30 of 100 answers; matched real prompts in 28 of 100.
+
+- The 90% Wilson intervals are 23.1% to 38.0% and 21.3% to 35.9%.
+- The difference is +2 points, with a Newcombe interval from −8.5 to +12.4 points.
+
+A standard test would call the 2-point gap not significant. But the interval reaches past +10, so a difference larger than the margin can't be ruled out. The verdict is **inconclusive**. More answers would narrow the interval; only an interval entirely between −10 and +10 would support equivalence. These numbers illustrate the rule; they aren't results from a study.
+
+### Caveats
+
+These intervals treat every answer as independent. Repeated calls to an engine can be correlated within a prompt or a run, and when that matters, a cluster-aware or hierarchical method gives more honest intervals.
+
+Testing many prompts, platforms and outcomes multiplies the chances of a false alarm. Decide in advance how to handle multiple comparisons, since intervals for single cells don't control the error rate across all of them. Question-level results are the most useful; if you pool, use the same question weights everywhere and report them.
+
+## When to stop collecting
+
+A stopping rule should require two things at once: the interval is narrow enough, and the running rate has stopped moving. One explicit version checks after every answer whether the Wilson half-width is at most 0.125 and the last five running rates lie within 0.05 of each other.
+
+<Motion
+  name="stopping-animated"
+  still="validation-stopping"
+  width={772}
+  height={328}
+  alt="Animation: answers to one prompt arrive one at a time. Above, the running share of answers that mention the brand draws with its 90% interval, wide at first and narrowing; dots underneath mark each answer, filled if it mentions the brand. Below, the interval's half-width falls toward a dashed threshold of 0.125. At 34 answers the half-width reaches 0.125 and the last five running rates lie within 0.05, so collection stops there."
+  steps={[
+    { label: 'Axes', at: 0, until: 1.3 },
+    { label: 'Answers arrive', at: 1.6, until: 12.5 },
+    { label: 'Stop', at: 12.8, until: 14.4 },
+    { label: 'Read it', at: 14.7, until: 15.8 },
+  ]}
+/>
+
+When several rates are tracked, the recommended repeat count is the point at which every required cell has settled. Report any cell that never settles. The thresholds are design choices, not guarantees; for sparse counts or ranked outcomes a seeded bootstrap may work better. Keep denominators explicit for ranks: a brand's rank among answers that mention it is not a rate over all answers.
+
+<Callout title="What this doesn't tell you">
+Results apply to the questions, engines and collection settings that were tested. When the inventory or the collection process changes, repeat the validation. Neither coverage nor equivalence shows that results represent a whole population, or that exposure causes business outcomes.
+</Callout>

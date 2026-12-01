@@ -1,0 +1,65 @@
+---
+title: Documentation Overview
+description: An open framework for making AI search an investable channel.
+---
+
+The AI Search Measurement Standard (ASMS) is an open effort to define how AI search is measured. Our goal is to help brands understand its business impact and make investment decisions alongside the other marketing channels they use.
+
+People already use AI answers to discover products, compare options, and decide which brands to consider. Teams are investing to show up in those answers. They need to know what that work contributes and whether to invest more, hold steady, or put the next dollar elsewhere.
+
+<Motion
+  name="investable-channel-docs-animated"
+  still="investable-channel"
+  width={1052}
+  height={476}
+  controls
+  alt="Animation: Three panels from earning a place in AI answers to proving its return. Earn your place: topics condense out of the question space, the engine reads your pages, reviews and communities, and its answers recommend, mention positively, mention neutrally or leave the brand out, which adds up to a share of answers. Count the exposure: the people who asked each prompt this week light up if they saw the brand in the answer, and are counted as weekly AI Search Impressions, like ad impressions. Prove the return: that series joins TV, paid search and paid social as its own channel in a marketing mix model, with its own share of revenue and return per dollar."
+/>
+
+The first component is AI Search Impressions, a modeled measure of brand exposure that measurement teams can evaluate against business outcomes.
+
+## The first component: AI Search Impressions
+
+We start with a modeled exposure measure that combines observed buyer questions with how brands appear in AI answers. This gives measurement teams a series they can evaluate against business outcomes.
+
+The approach has three steps.
+
+### Topic mapping
+
+What are people asking?
+
+We scope measurement around a product category and an explicit market or region. Within that topic, buyer signals inform the questions to track. We also examine how audience, situation, and prompt construction change the answers.
+
+This gives us a defined question inventory instead of one brand-wide score that mixes different products and markets. Keeping it versioned helps distinguish changes in performance from changes in what we're tracking.
+
+Read about [topic mapping](/docs/topic-mapping).
+
+### Prompt volume
+
+How often are those questions asked?
+
+We estimate demand from eligible messages in opted-in behavioral panels. Messages are matched to tracked prompts by intent and assigned at most once. The method accounts for matching errors and panel composition before scaling estimates to the target population and reporting period.
+
+The [prompt-volume guide](/docs/prompt-volume) walks through the calculation and its data sources.
+
+### AI Search Impressions
+
+How much exposure does your brand get in AI answers?
+
+AI Search Impressions combines prompt volume with how the brand appears in answers to estimate its exposure. Questions with more demand contribute more, and recommendations receive more credit than mentions.
+
+For each prompt, we multiply estimated volume by a brand score, then add the contributions across the topic. Recommendations earn full credit, positive and neutral mention-only answers earn declared partial credit, and negative mentions earn none. Each answer is counted once.
+
+The result is a modeled exposure series for the topic and period, ready to be evaluated in a measurement model.
+
+Read the [AI Search Impressions definition and calculation](/docs/ai-search-impressions).
+
+## How this connects to ROI
+
+AI Search Impressions gives marketing mix models an exposure series to evaluate alongside other channels and business outcomes. The [Measurement guide](/docs/measurement) explains how to prepare the series, include it in an MMM, and use the results to inform investment decisions.
+
+To get into the details:
+
+- [Technical methodology](/docs/technical): follow the calculation step by step.
+- [Worked example](/docs/technical/worked-example): explore the method with constructed inputs.
+- [Research](/docs/research): explore the studies behind the approach.

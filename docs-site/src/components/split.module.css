@@ -1,0 +1,4 @@
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; margin: 1.5rem 0; }
+.split > :first-child > :first-child { margin-top: 0; }
+.split > * > :global(.katex-display) { margin: .75rem 0; }
+@media (max-width: 760px) { .split { grid-template-columns: 1fr; gap: 0; } }

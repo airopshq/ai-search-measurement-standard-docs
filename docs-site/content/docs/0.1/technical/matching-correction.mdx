@@ -1,0 +1,98 @@
+---
+title: Correct matching mistakes
+description: Review accepted and rejected candidates to estimate how far the assigned count is from the true count.
+---
+
+The verifier makes mistakes in both directions. It accepts some messages that don't really ask our question, and it rejects some that do. If the two kinds of mistake were equally common they would cancel out, but there's no reason to expect that. This step estimates both rates and combines them into one correction factor.
+
+Back to the running example: 150 of the panel's messages were assigned to our prompt. A review shows that 135 of those really match, and that another 45 real matches were rejected. The true count among the candidates is therefore $135+45=180$, not 150.
+
+## Precision and recall
+
+<Split>
+<div>
+
+Write $\pi_k$ for **precision**, the share of messages assigned to prompt $k$ that are right, and $\rho_k$ for **recall**, the share of its truly matching messages that got assigned. In the example, precision is $135/150=0.9$ and recall is $135/180=0.75$.
+
+The correction follows directly. Multiplying the assigned count by precision keeps only the correct matches, and dividing by recall adds back the ones we missed:
+
+$$
+\begin{aligned}
+\text{corrected count}&=\text{assigned count}\times\frac{\pi_k}{\rho_k}\\
+&=150\times\frac{0.9}{0.75}=180 .
+\end{aligned}
+$$
+
+</div>
+
+<Motion
+  name="pr-animated"
+  still="correction-pr"
+  width={392}
+  height={392}
+  alt="Animation: a grid of dots, each five candidate messages. The 36 dots that truly ask the prompt's question turn green. The verifier's accepted region is drawn around 30 dots: 27 of them green, 3 accepted but not a match, while 9 green dots outside it are matches the verifier missed. Copies of the 30 accepted dots fly into a row, 27 green and 3 not: precision is 27 over 30, 0.90. Copies of the 36 green dots fly into a second row, 27 accepted and 9 missed: recall is 27 over 36, 0.75. Their ratio, kappa equals pi over rho, simplifies to the true count over the assigned count, 36 over 30, which is 1.2."
+  steps={[
+    { label: 'Candidates', at: 0, until: 1.8 },
+    { label: 'True matches', at: 2.2, until: 4.4 },
+    { label: 'Accepted', at: 5.3, until: 7.5 },
+    { label: 'Precision', at: 8.8, until: 12.3 },
+    { label: 'Recall', at: 13.6, until: 17.2 },
+    { label: 'Ratio', at: 18.5, until: 21.8 },
+  ]}
+/>
+</Split>
+
+A factor of $\pi/\rho=1.2$ means the verifier rejected more real matches than it accepted false ones. A factor below 1 means the opposite.
+
+## The review sample
+
+### Both sides of the verifier
+
+We can't read every candidate, so precision and recall come from a review sample. The review needs to look at both sides of the verifier's decision:
+
+- **Accepted candidates** tell us about precision. Of 100 sampled accepted messages, 90 really match, so precision is about 0.9.
+- **Rejected candidates** tell us about recall. Of 100 sampled rejected messages, 13 really match. With 350 rejected candidates in total, that's about $0.13\times350\approx45$ missed matches.
+
+Putting these together: $0.9\times150=135$ correct accepted matches, plus 45 missed ones, gives 180 true matches and a recall of $135/180=0.75$.
+
+<Motion
+  name="review-animated"
+  still="correction-review"
+  width={772}
+  height={312}
+  alt="Animation: 150 candidates the verifier accepted and 350 it rejected, each a small square. A random sample of 100 is drawn from each side and moves into a review grid. Reviewed by hand, 90 of the accepted sample really match and 10 don't, so precision is 0.9 and 0.9 times 150 gives 135 correct matches. 13 of the rejected sample really match, so 0.13 times 350 gives about 45 missed matches. The true count is 135 plus 45, 180 instead of 150 assigned; recall is 135 over 180, 0.75, and the correction is 0.9 over 0.75, 1.2."
+  steps={[
+    { label: 'Candidates', at: 0, until: 1.9 },
+    { label: 'Sample', at: 2.2, until: 4.5 },
+    { label: 'To review', at: 4.8, until: 8.8 },
+    { label: 'Reviewed', at: 9.2, until: 12.8 },
+    { label: 'Scale up', at: 13.2, until: 15.6 },
+    { label: 'True count', at: 16.0, until: 17.3 },
+    { label: 'Recall and correction', at: 17.4, until: 19.8 },
+  ]}
+/>
+
+### One factor per source and month
+
+The reviewer should be independent of the verifier, and the samples should be drawn with known probabilities from each side, so that the rates describe all candidates and not just the easy ones. We save one correction $\kappa_{sm}$, the ratio $\pi/\rho$, per panel source $s$ and month $m$, because different panels and months can have different error patterns. It multiplies the assigned counts before reweighting:
+
+$$
+A^{\ast}_{sbkm}=\kappa_{sm}\,A_{sbkm}.
+$$
+
+$A_{sbkm}$ is the number of messages from source $s$ and demographic cell $b$ assigned to prompt $k$ in month $m$, and $A^{\ast}_{sbkm}$ is the corrected count. The eligible-message denominator doesn't change. Only the numerator was wrong.
+
+## Limits of the correction
+
+The correction is exact only when both rates describe the same prompt, the same final assignment rule and the same set of messages. In practice a few things limit it:
+
+- **Recall is measured among candidates.** Messages that retrieval never surfaced were never reviewed. The correction can't bring them back, so it measures recall within the shortlist, not within all messages.
+- **One factor for many prompts.** Applying one source-month factor to every prompt assumes the reviewed mistakes are typical of all of them. A prompt with unusually vague wording may be worse.
+- **Sampling error.** The rates come from a sample, so the factor is uncertain, and small recall values make it unstable: dividing by 0.2 instead of 0.25 changes the result by a quarter.
+- **Shares can overshoot.** Correcting each prompt's count independently can push the shares of an exclusive inventory above 100% in total. Report that rather than hiding it by clipping or renormalizing.
+
+Report the review design along with the factor: the sampled strata, the labeling procedure, the sample sizes and the uncertainty.
+
+<Callout title="What this doesn't tell you">
+The correction checks the verifier, not the retrieval. It can't recover demand that never made the candidate list, and it says nothing about whether the panel represents the population. That comes [next](/docs/technical/panel-normalization).
+</Callout>

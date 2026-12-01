@@ -1,0 +1,126 @@
+---
+title: Split months into weeks
+description: Spread each prompt's monthly demand over days with an explicit timing rule, keep the monthly total, and add days into weeks.
+---
+
+Demand comes out of the panel as one number per prompt and month. Marketing mix models usually want weeks. This step gets from one to the other without inventing or losing any demand: every month's total is spread over its days, and the days are added up into calendar weeks.
+
+Dividing a month by four doesn't work. Say a prompt has 31,000 requests in January and 56,000 in February. Spread evenly, that's 1,000 a day in January and 2,000 a day in February. The week from January 29 to February 4 has three January days and four February days:
+
+$$
+3\times1{,}000+4\times2{,}000=11{,}000 .
+$$
+
+Dividing each month by four would give 7,750 or 14,000, depending on which month you assign the week to, and neither is right. Months don't hold a whole number of weeks.
+
+<Motion name="weeks-animated" still="weeks-boundary" width={772} height={262} steps={[
+    { label: 'Two months', at: 0, until: 1.0 },
+    { label: 'Split into days', at: 1.1, until: 3.3 },
+    { label: 'Pick the week', at: 3.8, until: 5.3 },
+    { label: 'Add up the week', at: 5.9, until: 10.6 },
+    { label: 'Compare with ÷ 4', at: 10.9, until: 13.8 },
+  ]} alt="Animation: a January block of 31,000 and a February block of 56,000 split into days of 1,000 and 2,000. The seven days from January 29 to February 4 are highlighted and stack into one weekly total of 11,000. Next to it, dividing January by four gives a bar of 7,750, 30% too low, and dividing February by four gives 14,000, 27% too high." />
+
+## Timing within the month
+
+Four rules decide how a month is spread over its days, from no information at all to an outside signal.
+
+### Even split
+
+With no timing information, every day $d$ of month $m$ gets the same share, $a_{gdm}=1/D_m$, where $a_{gdm}$ is the share of the month that day $d$ gets for prompts in category $g$, and $D_m$ is the number of days in the month. A reporting period $p$ then collects its days from each month it touches:
+
+$$
+\widehat V_{kp}=\sum_m \widehat V_{km}\,\frac{|p\cap m|}{D_m}.
+$$
+
+$\widehat V_{km}$ is the estimated demand for prompt $k$ in month $m$, $\widehat V_{kp}$ the same for period $p$, and $|p\cap m|$ is the number of days the period shares with month $m$. This handles weeks that cross a month boundary exactly, and the days of a month always add back up to its total. It does assume demand is flat within each month. That's an assumption, not a measurement.
+
+### Category daily pattern
+
+The panel does say something about timing. If a category gets more messages on weekdays, or spikes around payday, the panel's daily share of category messages shows it. Individual prompts usually have too few daily matches to carry their own curve, so every prompt in a category borrows the category's pattern.
+
+For each day $d$, the signal $x_{gd}$ is the category's weighted share of eligible messages, computed over a seven-day window centered on $d$ (cut at the month's edges) so that single noisy days don't dominate. Normalizing within the month, summing over its days $d'$, turns it into a daily share:
+
+$$
+q_{gdm}=\frac{x_{gd}}{\sum_{d'\in m}x_{gd'}} .
+$$
+
+The shares $q_{gdm}$ add up to one over the month, so the monthly total is kept. If the signal is incomplete or zero, the month falls back to the even split.
+
+### Shrinkage toward the even split
+
+A category with only a handful of daily matches has a noisy curve. Following it exactly would put random bumps into the weekly series. So we blend the curve with the even split, trusting the curve more when there's more evidence behind it:
+
+$$
+a_{gdm}=\frac{1-\lambda_{gm}}{D_m}+\lambda_{gm}\,q_{gdm},
+\qquad
+\lambda_{gm}=\frac{N^{\mathrm{eff}}_{gm}}{N^{\mathrm{eff}}_{gm}+h}.
+$$
+
+$\lambda_{gm}$ is the weight on the category curve. $N^{\mathrm{eff}}_{gm}$ is the effective number of matched category messages in the month (the Kish count, which discounts uneven weights), and $h$ is a caution parameter fixed in advance. With $N^{\mathrm{eff}}=h$ the blend is half and half; with far more evidence than $h$ it follows the curve; with almost none it's an even split.
+
+<Motion
+  name="shrink-animated"
+  still="weeks-shrink"
+  width={772}
+  height={312}
+  alt="Animation: the daily shares of a 31-day month start flat at the even split of one 31st per day. The noisy category curve appears as open circles. On the right, the weight on the curve follows lambda equals N over N plus h. As the effective count rises to 20, lambda is 0.17 and the shares move a little toward the curve; at N equal to h, 100, lambda is 0.5 and the shares sit halfway between the even split and the curve. The highlighted day shows the worked example: the curve says 5.0%, the even split 3.2%, and the share used is 4.1%."
+  steps={[
+    { label: 'Even split', at: 0, until: 1.6 },
+    { label: 'Category curve', at: 1.8, until: 3.8 },
+    { label: 'Weight on the curve', at: 4.0, until: 5.4 },
+    { label: 'Thin evidence', at: 5.8, until: 9.0 },
+    { label: 'N equals h', at: 9.4, until: 12.6 },
+    { label: 'The worked day', at: 13.0, until: 17.8 },
+  ]}
+/>
+
+An example: in a 31-day month with $N^{\mathrm{eff}}=h=100$, so $\lambda=0.5$, a day where the curve says 5% gets
+
+$$
+0.5\times\nicefrac{1}{31}+0.5\times0.05\approx0.041,
+$$
+
+about 4.1% of the month, between the even 3.2% and the curve's 5%. Each prompt's daily volume is then $\widehat V_{km}\,a_{gdm}$, and a week is the sum of its seven days.
+
+### Search interest as the timing signal
+
+When the panel's own daily pattern is too thin to trust, a search series can supply the shape instead. Each prompt, or the question area it belongs to, is mapped to one or more proxy keywords, and their search interest $\sigma_{k,w}$ in week $w$ becomes the timing signal. Every day takes the value of its week, and the values are normalized within each month:
+
+$$
+q_{kdm}=\frac{\sigma_{k,w(d)}}{\sum_{d'\in m}\sigma_{k,w(d')}},
+\qquad
+\widehat V_{kd}=\widehat V_{km}\,q_{kdm}.
+$$
+
+$w(d)$ is the week that contains day $d$, and $\widehat V_{kd}$ is prompt $k$'s volume on day $d$. The panel still sets every month's total; search only decides where inside the month it goes. Because only ratios within a month are used, it doesn't matter that search indices are relative or rescaled from one download to the next, and a keyword shared by several prompts can't double count anything. The same shrinkage toward the even split applies, with the weight set by how well the keyword mapping is supported.
+
+<Motion
+  name="seoweeks-animated"
+  still="weeks-search"
+  width={772}
+  height={404}
+  alt="Animation: the panel gives one total per month, 31,000 in January, 46,400 in February and 62,000 in March, drawn as flat daily volume. The weekly search interest for the proxy keyword free carry-on airlines draws below it: high in early January, a low in late January and early February, a bump mid-February and a spring peak in March. Within each month the search values are turned into daily shares that add up to one, and the flat months reshape to follow them, while dashed lines keep the even split for reference and each month's total stays the same. The days then add up into 13 calendar weeks, from 9.4 thousand to a peak of 18.1 thousand, with the two weeks that span a month boundary marked. Dashed outlines show what the even split would have given."
+  steps={[
+    { label: 'Monthly totals', at: 0, until: 1.8 },
+    { label: 'Search interest', at: 2.0, until: 5.0 },
+    { label: 'Shares within a month', at: 5.4, until: 7.6 },
+    { label: 'Reshape the days', at: 8.0, until: 11.8 },
+    { label: 'Add up weeks', at: 12.2, until: 16.6 },
+    { label: 'Compare', at: 17.0, until: 19.8 },
+  ]}
+/>
+
+This is an alternative to the category pattern, not part of the reported calculation, which uses the panel's category pattern and falls back to the even split. Search interest measures searching, not asking an assistant, so check the proxy against the panel's daily pattern wherever both exist, and declare the keyword mapping before looking at the weekly result.
+
+## Calendar rules
+
+- Weeks are fixed calendar weeks with inclusive start and end dates in UTC, declared once and used everywhere.
+- A weekly export of whole weeks leaves out the days at either end of the window that don't fill a week. Report them rather than squeezing them into a neighbor.
+- Weekly and monthly series are two views of the same demand. Never add them together.
+
+<Callout title="What this doesn't tell you">
+The category curve measures the category's share of panel messages by day, not a national daily total, and a centered window looks at future days, which makes the weekly series retrospective. A live or forecasting setup needs trailing windows. And no timing rule changes the monthly totals: it only decides where inside the month the demand goes.
+</Callout>
+
+Demand is now ready, by prompt and week. The other half of the calculation starts with [the tracked answers](/docs/technical/answer-states).

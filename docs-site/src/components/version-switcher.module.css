@@ -1,0 +1,119 @@
+/*
+ * The sidebar styles links and expandable buttons (docs-shell.module.css). The extra class in each
+ * selector here keeps the menu's own spacing and colours ahead of them.
+ */
+.menu {
+  position: relative;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.menu .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: -8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--docs-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.menu .button:hover {
+  background: var(--docs-link-hover);
+  color: var(--docs-ink);
+}
+
+.menu .button:focus-visible {
+  outline: 2px solid var(--docs-beige);
+  outline-offset: 2px;
+}
+
+.chevron {
+  width: 15px;
+  height: 15px;
+  color: var(--docs-muted);
+  transition: transform 0.2s ease;
+}
+
+.button[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.menu .list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: -8px;
+  width: min(280px, calc(100% + 16px));
+  --ro: var(--r-lg);
+  --ri: 6px;
+  padding: var(--ri);
+  border: 1px solid var(--docs-rule);
+  border-radius: var(--ro);
+  background: var(--docs-paper);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+}
+
+.menu .list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Concentric corners: the panel's radius minus its inset (AGENTS.md). */
+.menu .list a.item,
+.menu .list a.changelog {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: max(var(--r-floor, 4px), calc(var(--ro) - var(--ri)));
+  color: var(--docs-ink);
+  text-decoration: none;
+}
+
+.menu .list a.item:hover,
+.menu .list a.changelog:hover {
+  background: var(--docs-link-hover);
+  color: var(--docs-ink);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.check {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.note {
+  color: var(--docs-muted);
+  font-size: 12.5px;
+}
+
+.menu .list a.changelog {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--docs-rule);
+  border-radius: 0 0 max(var(--r-floor, 4px), calc(var(--ro) - var(--ri))) max(var(--r-floor, 4px), calc(var(--ro) - var(--ri)));
+  color: var(--docs-muted);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
+}

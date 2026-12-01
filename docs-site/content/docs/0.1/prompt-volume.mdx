@@ -1,0 +1,94 @@
+---
+title: Prompt volume
+description: Estimate how often buyers ask each question, so visibility is weighted by demand.
+---
+
+[Topic mapping](/docs/topic-mapping) defines which questions to track. Prompt volume estimates how often people ask them.
+
+<Motion
+  name="investable-volume-animated"
+  still="investable-channel-volume"
+  width={1052}
+  height={476}
+  plays={2}
+  alt="Animation: The three panels of the framework, with only Who asked this week in focus. Rows of people fill in, one row per tracked question, with more people on the questions asked more often. Everything else is greyed out."
+/>
+
+Two prompts can have the same recommendation rate but very different demand. Showing up for a question asked thousands of times is a different exposure opportunity from showing up for one asked a handful of times. Prompt volume gives those questions different weights instead of treating them as equally common.
+
+Our approach starts with real messages from people who opt in to behavioral panels. External demographic benchmarks help adjust the sample, and a separate estimate of total message volume supplies the scale.
+
+## Start with observed questions
+
+A behavioral panel is a group of people who consent to having their activity observed. We use the messages they send to ChatGPT to understand which questions they ask and how often.
+
+## From panel messages to prompt volume
+
+### 1. Retrieve and verify
+
+For each tracked prompt, find panel messages with similar meaning. A separate check then reads the candidates to confirm they ask for the same thing.
+
+For example, “Which airlines include a free cabin bag?” could match a prompt about free carry-on bags. “My airline lost my bag” should not, even though both concern baggage. See [matching and assignment](/docs/technical/matching).
+
+### 2. Count each message once
+
+A message may fit more than one tracked prompt. Assign it to the verified match with the highest similarity, using a fixed rule to break ties. This keeps the same request from inflating several prompt volumes.
+
+Messages without a verified match stay unmatched.
+
+### 3. Calculate each prompt's share
+
+Count the messages assigned to each prompt and divide by **all eligible panel messages**, including unmatched ones.
+
+If 150 of 10,000 eligible messages match a question, its unadjusted share is 1.5%.
+
+### 4. Adjust for matching mistakes
+
+Matching can go wrong in both directions: accepting a message that does not belong, or rejecting one that does. Review samples of accepted and rejected candidates to estimate those errors. Where the evidence supports it, correct each panel's assigned counts for that month before demographic weighting.
+
+The [matching-correction guide](/docs/technical/matching-correction) explains how to review matches and calculate the adjustment.
+
+### 5. Combine panels
+
+There are two ways to combine them: pool compatible message counts and reweight them together, or reweight each panel separately and blend the estimates. Both retain the matching corrections from the previous step. Check for overlapping participants or events, and make each panel's influence explicit. The choice matters when panels differ in size, composition, or recording coverage.
+
+### 6. Adjust for who is in the panels
+
+A panel that skews younger may overstate demand for questions younger people ask more often. Demographic weighting increases or decreases groups' contributions to align with declared external targets.
+
+Use compatible public benchmarks such as [OpenAI Signals](https://openai.com/signals/) to inform those targets. See [combining panels and scaling](/docs/technical/panel-normalization) for the methods and checks.
+
+### 7. Scale the share to monthly demand
+
+Multiply the adjusted prompt share by an independently sourced estimate of total eligible messages for the same engine, country, and month:
+
+**Estimated monthly prompt volume = adjusted message share × estimated total eligible messages.**
+
+For example, an adjusted share of 1.8% and an assumed total of 50 million eligible messages give an estimated volume of 900,000 requests for the month.
+
+The panel gives us the share, while the total comes from a separate source. When that total is uncertain, compare plausible estimates to show how the resulting volume changes.
+
+### 8. Split months into weeks
+
+Marketing mix models often use weekly data. Spread each monthly estimate across its days, then add those days into calendar weeks, including weeks that cross month boundaries.
+
+The method uses the panel's category-level daily pattern, blending toward an even split when there are fewer observations. Search-interest data can provide an alternative timing pattern. Either approach keeps the monthly total intact. See [splitting months into weeks](/docs/technical/weekly-allocation).
+
+## What the result tells you
+
+The result is an estimated volume for each tracked prompt, by month and week. This lets us weight visibility by demand rather than treating every question as equally common.
+
+As more real-user data becomes available, we can test new sources and refine the estimates. Keeping the method open makes it easier to inspect the calculation, share feedback, and explore improvements. The [demand-estimation research](/docs/research/prompt-volume) describes the current approach.
+
+Prompt volume supplies the demand side of the calculation. Next, [AI Search Impressions](/docs/ai-search-impressions) combines it with how your brand appears in the answers to estimate exposure.
+
+<Callout title="Explore the demand deep dive">
+Follow the full calculation with equations, visual explanations, and worked examples:
+
+1. [Match and assign messages](/docs/technical/matching)
+2. [Correct matching mistakes](/docs/technical/matching-correction)
+3. [Combine panels and scale](/docs/technical/panel-normalization)
+4. [Split months into weeks](/docs/technical/weekly-allocation)
+
+[Start the demand deep dive →](/docs/technical/matching)
+</Callout>

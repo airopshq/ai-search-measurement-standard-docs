@@ -1,0 +1,67 @@
+---
+title: Topic mapping
+description: Decide what to track by grounding your topics and prompts in the questions buyers ask.
+---
+
+Topic mapping scopes AI search tracking around product categories in specific markets. It defines which buyer questions to track and how to turn them into prompts. The questions you choose shape the visibility you report.
+
+<Motion
+  name="investable-earn-animated"
+  still="investable-channel-earn"
+  width={1052}
+  height={476}
+  plays={2}
+  alt="Animation: The three panels of the framework, with Earn your place in focus and the rest greyed out. Topics condense out of the question space, the engine reads your pages, reviews and communities, and its answers recommend, mention positively, mention neutrally or leave the brand out, which adds up to a share of answers."
+/>
+
+## Start with a topic, not the whole brand
+
+A topic scopes measurement to a product category where your brand competes within a specific region, independently of your brand's current features or strengths. For an airline, that might mean air travel in the United States, with language and answer engine also defined in the scope. One brand-wide visibility score can mix gains in one product or market with losses in another, so topics give teams a more useful level at which to track progress and connect exposure to business outcomes. We cover all stages of the customer journey, from awareness and consideration to evaluation and purchase.
+
+## Build prompts from two kinds of evidence
+
+A useful tracking set needs to answer two questions:
+
+1. What buyers are asking.
+2. Which details change the brands an AI answer recommends.
+
+### 1. Find the questions behind buyer signals
+
+Start with evidence of buyer questions: real user queries where available, search queries, and related questions such as Google's People Also Ask. Customer research can help identify needs those sources miss. Record where the candidates came from and what each source covers.
+
+Group questions that ask for the same thing, remove duplicates, and review the gaps. Aim to cover the distinct buying questions within the topic.
+
+For example, “best airline for long-haul flights” and “most comfortable airline for a long flight” may express the same buyer question. “Which airlines allow pets in the cabin?” asks something different and should not disappear into the same group.
+
+The [technical workflow](/docs/technical/topic-mapping) combines panel queries, search keywords and related questions, and reviews every question against its sources.
+
+### 2. Capture the details that change the answer
+
+A buyer question tells us what someone wants to know. Who is asking, and how specific the need is, can change which products fit. We tested these differences across eight checking-account questions on two answer engines to understand which details matter enough to track.
+
+<Callout title="The research behind our tracking approach">
+Our [prompt-instrument study](/docs/research/prompt-validation) examines how personas, prompt length, and situational phrasing affect brand outcomes, along with repeat counts and comparisons with real-user prompts. The findings inform the tracking choices below.
+
+[Read the study →](/docs/research/prompt-validation)
+</Callout>
+
+| Part of the prompt | Airline example | Tracked? |
+|---|---|---|
+| Buyer question | Which airline is best for long-haul comfort? | Yes: defines the buying decision. |
+| Persona | A family with a young child | Yes: personas often change the recommendation. |
+| Long-tail detail | Overnight to Lisbon with a toddler | Yes: a mix of short and long-tail prompts. |
+| Situational rewording | “I'm planning a trip, which airline…” | No: restating the same need rarely changes the answer. |
+
+Together, the tracked parts might become: “We're flying overnight to Lisbon with a toddler. Which airline will be most comfortable?”
+
+Choose personas and long-tail details that could change which products fit the buyer's needs. Keep the core set brand-neutral so the engine can recommend options across the category. Where competitor-named prompts are useful, track them as a separate, labeled layer.
+
+## Keep the tracking set consistent
+
+Before reporting a trend, review the prompts for overlap, unrealistic combinations, missing buyer needs, and wording that favors your brand. Keep rejected questions and coverage gaps visible rather than filling them with loosely related prompts.
+
+Then freeze the topic scope, prompt set, engine, region, and collection settings for the comparison period. Record changes as a new version so comparisons follow a consistent set of questions.
+
+The result is a reviewed set of prompts covering the buyer needs within the topic.
+
+Next: [estimate prompt volume](/docs/prompt-volume) to weight questions by how often they occur. For implementation details, see [Map topics and generate prompts](/docs/technical/topic-mapping) and [Define questions and available history](/docs/technical/question-history).

@@ -1,0 +1,111 @@
+---
+title: Notation
+description: Every symbol used in the technical methodology, with the page where it first appears.
+---
+
+Every symbol in the technical pages, in one place, with the page that introduces it. Click a symbol to jump to where it is defined. Two conventions run throughout: a hat marks an estimate ($\widehat V$) and a tilde marks a smoothed value ($\widetilde C$).
+
+## Topics
+
+| Symbol | Meaning |
+|---|---|
+| [$T$](/docs/technical/topic-mapping#what-a-topic-is) | A topic: a category within a scope |
+| [$\mathbf u$](/docs/technical/topic-mapping#2-collect-buyer-signals), [$\mathbf v$](/docs/technical/topic-mapping#2-collect-buyer-signals), [$\gamma$](/docs/technical/topic-mapping#2-collect-buyer-signals) | Two embeddings, and the angle between them |
+
+## Indices
+
+| Symbol | Meaning |
+|---|---|
+| [$k$](/docs/technical/question-history#prompt-identity) | A tracked prompt |
+| [$g$](/docs/technical/aggregation-export#category-total) | A category, with fixed prompt set $K_g$ |
+| [$p$](/docs/technical/answer-states#the-answer-frame) | A reporting period (a week or a month) |
+| [$m$](/docs/technical/matching#count-assigned-messages) | A calendar month |
+| [$d$](/docs/technical/weekly-allocation#even-split) | A day |
+| [$s$](/docs/technical/matching#count-assigned-messages) | A panel source |
+| [$b$](/docs/technical/matching#count-assigned-messages) | A demographic cell, such as an age band |
+| [$j$](/docs/technical/matching#messages-that-match-more-than-one-prompt) | A panel message |
+| [$\ell$](/docs/technical/answer-states#the-decision-rule) | A tracked answer |
+| [$w$](/docs/technical/question-history#usable-answers-per-week) | A week |
+| [$i$](/docs/technical/answer-scores#the-prior) | One of the five merged answer states |
+| [$c$](/docs/technical/panel-normalization#the-update) | A cell: one combination of groups across the weighting dimensions |
+| [$r$](/docs/technical/panel-normalization#the-update) | A weighting dimension, such as age or region |
+
+## Demand
+
+| Symbol | Meaning | Where |
+|---|---|---|
+| [$n_{kw}$](/docs/technical/question-history#usable-answers-per-week) | Usable answers for prompt $k$ in week $w$ | Freeze prompts |
+| [$n_{\min}$](/docs/technical/question-history#usable-answers-per-week) | Minimum usable answers per week | Freeze prompts |
+| [$E_{kw}$](/docs/technical/question-history#usable-answers-per-week) | 1 if prompt $k$ has enough usable answers in week $w$ | Freeze prompts |
+| [$\mathcal W_L$](/docs/technical/question-history#the-reporting-window), [$K_L$](/docs/technical/question-history#the-reporting-window) | The window of the last $L$ weeks, and the prompts kept for it | Freeze prompts |
+| [$\xi$](/docs/technical/question-history#allowing-small-gaps) | Minimum share of passing weeks, if small gaps are allowed | Freeze prompts |
+| [$L$](/docs/technical/question-history#the-reporting-window) | Length of the reporting window in weeks | Freeze prompts |
+| [$J$](/docs/technical/matching#retrieval) | Retrieval depth: candidates kept per prompt | Matching |
+| [$Z$](/docs/technical/matching#what-were-estimating) | The prompt a message is assigned to, 0 if none | Matching |
+| [$V_k$](/docs/technical/matching#what-were-estimating), [$T$](/docs/technical/matching#what-were-estimating) | A prompt's volume and the population total, before indexing by month | Matching |
+| [$a_{jk}$](/docs/technical/matching#messages-that-match-more-than-one-prompt) | 1 if message $j$ is assigned to prompt $k$ | Matching |
+| [$M_{sbm}$](/docs/technical/matching#count-assigned-messages) | All eligible messages from source $s$, cell $b$, month $m$ | Matching |
+| [$A_{sbkm}$](/docs/technical/matching#count-assigned-messages) | Messages assigned to prompt $k$ in that source, cell and month | Matching |
+| [$\pi_k$](/docs/technical/matching-correction#precision-and-recall), [$\rho_k$](/docs/technical/matching-correction#precision-and-recall) | Matching precision and recall | Correct matching |
+| [$\kappa_{sm}$](/docs/technical/matching-correction#one-factor-per-source-and-month) | Matching correction for source $s$ and month $m$ | Correct matching |
+| [$A^{\ast}_{sbkm}$](/docs/technical/matching-correction#one-factor-per-source-and-month) | Assigned count after the correction | Correct matching |
+| [$t_{bm}$](/docs/technical/panel-normalization#normalize-each-panel-on-its-own) | Target share of messages for cell $b$ ($t_b$ within one month) | Combine panels |
+| [$\widehat S^{(s)}_k$](/docs/technical/panel-normalization#normalize-each-panel-on-its-own) | A prompt's share from panel $s$ alone, normalized to the targets | Combine panels |
+| [$\beta$](/docs/technical/panel-normalization#blend-the-two-estimates), [$\widehat V^{(A)}_k$](/docs/technical/panel-normalization#blend-the-two-estimates), [$\widehat V^{(B)}_k$](/docs/technical/panel-normalization#blend-the-two-estimates) | Blend weight on panel A, and each panel's volume estimate | Combine panels |
+| [$M_b$](/docs/technical/panel-normalization#pool-first-then-normalize), [$M$](/docs/technical/panel-normalization#pool-first-then-normalize) | Pooled eligible messages in cell $b$, and in total | Combine panels |
+| [$\widehat S^{\mathrm{pool}}_k$](/docs/technical/panel-normalization#pool-first-then-normalize), [$\widehat V^{\mathrm{pool}}_k$](/docs/technical/panel-normalization#pool-first-then-normalize) | Pooled share and pooled volume | Combine panels |
+| [$\omega_s$](/docs/technical/panel-normalization#panel-contributions) | Panel $s$'s effective contribution to the pooled estimate | Combine panels |
+| [$g_r(c)$](/docs/technical/panel-normalization#the-update), [$t_{r,b}$](/docs/technical/panel-normalization#the-update) | Cell $c$'s group on dimension $r$, and the target share for group $b$ | Combine panels |
+| [$\phi_c^{(\nu)}$](/docs/technical/panel-normalization#the-update), [$\phi^*$](/docs/technical/panel-normalization#what-the-fit-guarantees) | Cell share after $\nu$ IPF updates, and the fitted shares | Combine panels |
+| [$G$](/docs/technical/panel-normalization#the-update), [$\varepsilon$](/docs/technical/panel-normalization#the-update) | Largest remaining gap to a target, and the tolerance it must reach | Combine panels |
+| [$u_j$](/docs/technical/panel-normalization#weight-concentration) | Weight of message $j$ | Combine panels |
+| [$T'_m$](/docs/technical/panel-normalization#scale-to-the-population) | An alternative population total, for scenarios | Combine panels |
+| [$w_b$](/docs/technical/panel-normalization#pool-first-then-normalize) | Reweighting factor for cell $b$ | Combine panels |
+| [$N^{\mathrm{eff}}$](/docs/technical/panel-normalization#weight-concentration) | Kish effective sample size | Combine panels, weeks |
+| [$S_k$](/docs/technical/matching#what-were-estimating), [$\widehat S_{km}$](/docs/technical/matching#what-were-estimating) | Prompt $k$'s share of eligible messages | Matching, combine panels |
+| [$T_m$](/docs/technical/matching#what-were-estimating) | Population total of eligible messages in month $m$ | Combine panels |
+| [$\widehat V_{km}$](/docs/technical/matching#what-were-estimating), [$\widehat V_{kp}$](/docs/technical/matching#what-were-estimating) | Estimated demand for prompt $k$ by month or period | Combine panels, weeks |
+| [$D_m$](/docs/technical/weekly-allocation#even-split) | Days in month $m$ | Weeks |
+| [$q_{gdm}$](/docs/technical/weekly-allocation#category-daily-pattern) | Category $g$'s daily timing share | Weeks |
+| [$x_{gd}$](/docs/technical/weekly-allocation#category-daily-pattern) | Category $g$'s smoothed share of eligible messages on day $d$ | Weeks |
+| [$\sigma_{k,w}$](/docs/technical/weekly-allocation#search-interest-as-the-timing-signal), [$q_{kdm}$](/docs/technical/weekly-allocation#search-interest-as-the-timing-signal) | Search interest in week $w$, and the daily share it implies | Weeks |
+| [$w(d)$](/docs/technical/weekly-allocation#search-interest-as-the-timing-signal), [$\widehat V_{kd}$](/docs/technical/weekly-allocation#search-interest-as-the-timing-signal) | The week containing day $d$, and prompt $k$'s volume that day | Weeks |
+| [$\lambda_{gm}$](/docs/technical/weekly-allocation#shrinkage-toward-the-even-split), [$h$](/docs/technical/weekly-allocation#shrinkage-toward-the-even-split) | Weight on the timing curve, and the caution parameter behind it | Weeks |
+| [$a_{gdm}$](/docs/technical/weekly-allocation#even-split) | Final daily allocation share | Weeks |
+
+## Brand answers
+
+| Symbol | Meaning | Where |
+|---|---|---|
+| [$n_{kp}$](/docs/technical/answer-states#the-answer-frame) | Usable answers for prompt $k$ in period $p$ | Collect and classify |
+| [$R, P, N, D, X, O$](/docs/technical/answer-states#six-answer-states) | Answer states: recommendation, positive, neutral, negative, unknown sentiment, absent | Collect and classify |
+| [$r_\ell$](/docs/technical/answer-states#the-decision-rule), [$m_\ell$](/docs/technical/answer-states#the-decision-rule), [$s_\ell$](/docs/technical/answer-states#the-decision-rule) | Whether answer $\ell$ recommends the brand, mentions it, and the mention's sentiment | Collect and classify |
+| [$\theta$](/docs/technical/answer-states#shares-add-up-to-one) | Shares of answers in each state | Collect and classify |
+| [$\alpha_+$](/docs/technical/answer-scores#credits), [$\alpha_0$](/docs/technical/answer-scores#credits) | Credits for positive and neutral mentions | Score and smooth |
+| [$C$](/docs/technical/answer-scores#credits) | Brand score | Score and smooth |
+| [$c_{kp}$](/docs/technical/answer-scores#five-states) | State counts after merging $D$ and $X$ | Score and smooth |
+| [$\eta$](/docs/technical/answer-scores#the-prior) | Prior floor added to every state | Score and smooth |
+| [$\psi_{k,-p,i}$](/docs/technical/answer-scores#the-prior) | Prior: the prompt's share of state $i$ in other periods | Score and smooth |
+| [$\tau$](/docs/technical/answer-scores#the-smoothed-shares) | Prior strength, in pseudo-answers | Score and smooth |
+| [$\widetilde\theta$](/docs/technical/answer-scores#the-smoothed-shares), [$\widetilde C_{kp}$](/docs/technical/answer-scores#the-smoothed-shares) | Smoothed shares and smoothed score | Score and smooth |
+
+## Combine
+
+| Symbol | Meaning | Where |
+|---|---|---|
+| [$U_{gp}$](/docs/technical) | AI Search Impressions for category $g$ in period $p$, the quantity being estimated | Overview |
+| [$K_g$](/docs/technical/aggregation-export#category-total) | Category $g$'s fixed prompt set | Aggregate and export |
+| [$\widehat U_{kp}$](/docs/technical/aggregation-export#category-total) | AI Search Impressions for prompt $k$ in period $p$ | Aggregate and export |
+| [$\widehat U_{gp}$](/docs/technical/aggregation-export#category-total) | AI Search Impressions for category $g$ in period $p$ | Aggregate and export |
+
+## Validation
+
+| Symbol | Meaning |
+|---|---|
+| [$\hat p$](/docs/technical/instrument-validation#how-precise-is-one-rate) | An observed rate |
+| [$n$](/docs/technical/instrument-validation#how-precise-is-one-rate) | Number of answers behind a rate |
+| [$z$](/docs/technical/instrument-validation#how-precise-is-one-rate) | Normal quantile for the interval's confidence level |
+| [$\Delta$](/docs/technical/instrument-validation#compare-two-prompt-versions) | Difference between two rates |
+| [$\delta$](/docs/technical/instrument-validation#equivalent-different-or-inconclusive) | Equivalence margin, set in advance |
+| [$\hat p_{\mathrm{gen}}$](/docs/technical/instrument-validation#compare-two-prompt-versions), [$\hat p_{\mathrm{real}}$](/docs/technical/instrument-validation#compare-two-prompt-versions) | Rates for a generated prompt and a matched real prompt |
+| [$\mathrm{lo}$](/docs/technical/instrument-validation#compare-two-prompt-versions), [$\mathrm{hi}$](/docs/technical/instrument-validation#compare-two-prompt-versions) | Lower and upper ends of a Wilson interval |

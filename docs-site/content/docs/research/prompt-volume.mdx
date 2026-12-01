@@ -1,0 +1,10 @@
+---
+title: Question-level demand estimation
+description: Exclusive question assignment and demographic calibration for estimating ChatGPT message demand.
+---
+
+<PaperLink slug="prompt-volume" />
+
+## Abstract
+
+We study how to estimate the frequency of a question in ChatGPT messages recorded by a behavioral panel, a group of people who consent to having their activity observed. A base question defines the information need being counted and which paraphrases qualify. For example, a question about checking accounts without a monthly maintenance fee excludes requests about overdraft charges alone. The estimator retrieves candidate messages, verifies their intent, and assigns each to at most one question. Iterative proportional fitting (IPF) adjusts observation weights to external age and income distributions. We derive the weighted share and its conditions for population interpretation. In simulations, demographic adjustment reduces root mean squared error from 0.450 to 0.117 percentage points when selection depends on the measured demographics, but leaves bias under omitted-variable or interaction-dependent selection. On two public intent benchmarks, word-based classifiers show that high retrieval recall can coexist with substantially lower correct-assignment recall. Early stopping reduces review work at a measurable recall cost, and corrections for classification error do not improve every class-mixture condition. Eight months of archived panel analyses contain incomplete candidate review and model disagreement, without independent human reference labels. Population-volume interpretation therefore still requires validated matching, compatible behavioral coverage, and defensible selection assumptions. Absolute monthly counts additionally require a compatible estimate of total message volume.

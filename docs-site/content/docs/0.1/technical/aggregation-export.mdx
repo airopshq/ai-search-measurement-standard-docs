@@ -1,0 +1,170 @@
+---
+title: Aggregate and export
+description: Multiply each prompt's demand by its score, add up within the category, and export one model-ready series per category.
+---
+
+This stage combines demand and score. For each prompt and week, demand times score gives the prompt's AI Search Impressions. With 10,000 requests and a score of 0.36:
+
+$$
+10{,}000\times0.36=3{,}600 .
+$$
+
+A category's total is the sum over its prompts, and the export writes that total out as one row per week or month.
+
+## Category total
+
+For each prompt $k$ in the fixed inventory $K_g$ of category $g$, the contribution is demand times score, and the category total is their sum:
+
+$$
+\widehat U_{kp}=\widehat V_{kp}\widetilde C_{kp},
+\qquad
+\widehat U_{gp}=\sum_{k\in K_g}\widehat U_{kp}.
+$$
+
+Here $\widehat V_{kp}$ is the estimated demand for prompt $k$ in period $p$, $\widetilde C_{kp}$ is its smoothed score, $\widehat U_{kp}$ is its AI Search Impressions, and $\widehat U_{gp}$ is the category total.
+
+### Multiply, then add
+
+Order matters here: multiply prompt by prompt, then add. Take two prompts. One is asked 10,000 times and scores 0.36; the other is asked 1,000 times and scores 0.80. Prompt by prompt, that's $3{,}600+800=4{,}400$. Averaging the scores first gives $0.58\times11{,}000=6{,}380$, which lets the rare prompt's high score count as if it were popular. The two only agree when every prompt scores the same.
+
+<Motion
+  name="aggregate-animated"
+  still="aggregate-order"
+  width={772}
+  height={312}
+  alt="Left: each prompt is a rectangle whose width is demand and height is score, so its area is impressions. 10,000 times 0.36 is 3,600 and 1,000 times 0.80 is 800, for 4,400 in total. Right: averaging the scores first gives one rectangle of 0.58 times 11,000, which is 6,380, too high by 45 percent."
+  steps={[
+    { label: 'First prompt', at: 0, until: 2.4 },
+    { label: 'Second prompt', at: 3.1, until: 5.2 },
+    { label: 'Add up', at: 6.2, until: 8.8 },
+    { label: 'Total', at: 9.0, until: 9.9 },
+    { label: 'Average instead', at: 10.9, until: 13.6 },
+  ]}
+/>
+
+### Uncovered demand
+
+If some prompts have no score in a period, report how much demand that leaves uncovered and how you handled it, rather than letting missing scores count as zero. A recommendation-only version of the series uses $\widehat V_{kp}\widetilde\theta_R$, demand times the smoothed recommendation share $\widetilde\theta_R$, with the same frame and smoothing. And because topics can share prompts, adding up totals across overlapping topics can count the same prompt twice.
+
+The whole calculation rests on one assumption: the answers we track look like the answers that real people got when they sent the messages assigned to that prompt. Wording, user context, engine, country, date and product surface can all break that. What comes out is modeled exposure: not logged impressions, unique reach, clicks, sales or proof of cause. Effects like adstock and saturation belong in the separately validated marketing model that uses this series.
+
+## Example output
+
+The charts in this section use one synthetic category: 40 air travel prompts for one airline, January to August 2026, with seven tracked answers per prompt per week. The data includes seasonal demand, a free carry-on policy in March, new routes to Europe in May, an engine update in July, mass cancellations in late July and a week with missing answers in April.
+
+### By month
+
+By month, the category's volume, its volume-weighted score, and the resulting impressions, split into recommendations and mention credit:
+
+<Motion
+  name="results-monthly-animated"
+  still="results-monthly"
+  width={772}
+  height={282}
+  alt="Animation: Three monthly panels. Prompt volume rises from 4.7 million in January to 5.7 million in July and August. The volume-weighted score is 0.13 to 0.17 for recommendations only and 0.17 to 0.22 with mention credit, dipping in July. AI Search Impressions, split into recommendations and mention credit, peak at 1.2 million in June."
+  steps={[
+    { label: 'Volume', at: 0, until: 4.4 },
+    { label: 'Score', at: 4.5, until: 8.8 },
+    { label: 'Impressions', at: 9.0, until: 14.2 },
+    { label: 'Read it', at: 14.4, until: 15.8 },
+  ]}
+/>
+
+### By week
+
+By week, the free carry-on policy in March and the Europe launch in May raise impressions, the engine update in July lowers them for two weeks, and the cancellations in late July hold them down while demand rises. The April outage does not appear as a dip, because a question area with no answers is excluded rather than counted as zero. The demand left uncovered that week has to be reported with the series.
+
+<Motion
+  name="results-weekly-animated"
+  still="results-weekly"
+  width={772}
+  height={292}
+  alt="Animation: Weekly AI Search Impressions for 34 weeks, stacked into recommendations, positive mentions times 0.25 and neutral mentions times 0.10, ranging from about 164 thousand to 308 thousand. Markers show a March free carry-on policy, an April collection outage, a May launch of routes to Europe, a July engine update and late-July mass cancellations."
+  steps={[
+    { label: 'Axes', at: 0, until: 1.2 },
+    { label: 'January to April', at: 1.3, until: 7.0 },
+    { label: 'May to August', at: 7.0, until: 12.9 },
+    { label: 'Legend', at: 13.4, until: 15.8 },
+  ]}
+/>
+
+### By question area
+
+By question area, impressions are demand times score. An area can contribute through high demand, a high score, or both. In this example, cheap flights has by far the most demand and the lowest score, while the loyalty program has moderate demand and the highest score.
+
+<Motion
+  name="results-topics-animated"
+  still="results-topics"
+  width={772}
+  height={372}
+  alt="Animation: Question areas as circles, with demand on the horizontal axis, score on the vertical axis and circle area showing impressions. Loyalty programs score about 0.42 and bring 1.9 million impressions; baggage scores about 0.28 for 1.5 million. Cheap flights has the most demand, about 11.9 million, but the lowest score, about 0.07, for 0.9 million impressions."
+  steps={[
+    { label: 'Axes', at: 0, until: 1.4 },
+    { label: 'Question areas', at: 1.6, until: 11.4 },
+    { label: 'Average', at: 11.8, until: 13.0 },
+    { label: 'Cheap flights', at: 13.4, until: 15.8 },
+  ]}
+/>
+
+### Within one question area
+
+Events show up most clearly within a single question area. When the airline cancels flights in late July, delay questions rise, but the answers turn negative. Negative mentions earn no credit, so the topic's impressions fall below what the score from the weeks before would have produced on the same demand: about 82 thousand impressions over the three weeks.
+
+<Motion
+  name="results-delays-animated"
+  still="results-delays"
+  width={772}
+  height={396}
+  alt="Animation: weekly answer states for the delays and cancellations area, stacked as recommendation, positive, neutral, negative and absent, draw in week by week with weekly impressions below. During three weeks of mass cancellations in late July and early August, negative mentions reach 31% to 43% of answers and recommendations nearly disappear. A dashed line shows impressions at the score from before the crisis, and the shaded gap, about 82 thousand impressions, is what the negative weeks cost."
+  steps={[
+    { label: 'Week by week', at: 0, until: 11.0 },
+    { label: 'Cancellations', at: 11.5, until: 12.8 },
+    { label: 'Earlier score', at: 13.0, until: 14.9 },
+    { label: 'Impressions lost', at: 15.1, until: 17.8 },
+  ]}
+/>
+
+### Top prompts
+
+A few prompts often account for a large share of the total. Here the top prompt contributes 8% and the top ten 52%. Reporting this concentration shows how much the series depends on individual prompts.
+
+<Motion
+  name="results-top-animated"
+  still="results-top-prompts"
+  width={772}
+  height={342}
+  alt="Animation: The ten prompts with the most AI Search Impressions. Which airline loyalty program is best leads with 622 thousand, 8 percent of the total, followed by best airline credit card for free flights with 492 thousand and which airlines allow a free carry-on bag with 418 thousand. Together the top ten carry 52 percent."
+  steps={[
+    { label: 'Top prompts', at: 0, until: 8.6 },
+    { label: 'Share of the total', at: 8.9, until: 11.8 },
+  ]}
+/>
+
+## Export format
+
+### Columns
+
+The output is one CSV per category, with one row per period:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `granularity` | `weekly` or `monthly` | Which view the row belongs to |
+| `period_start_date` | date, `YYYY-MM-DD` | First day of the period, inclusive, UTC |
+| `period_end_date` | date, `YYYY-MM-DD` | Last day of the period, inclusive, UTC |
+| `ai_search_impressions` | decimal | The category total for the period |
+
+The pair (`granularity`, `period_start_date`) identifies a row. Inventory, source, surface, population, credits, smoothing and missingness belong in separate metadata, not in extra columns that a model might pick up as variables.
+
+<Figure name="results-export" alt="The first rows of weekly.csv as a table with four columns: granularity, period start date, period end date and AI Search Impressions. The rows are weekly periods from 2026-01-05 to 2026-01-11 with 163740.79, 2026-01-12 to 2026-01-18 with 209051.58, and so on." />
+
+### Weekly and monthly rows are alternatives
+
+Pick one granularity for a model and never add the two together. They don't even have to agree exactly: a monthly score pools a month of answers, while weekly impressions weight weekly scores by weekly demand, so summing the weeks of a month generally gives a slightly different number than the monthly row.
+
+### In the marketing mix model
+
+The series goes into the marketing mix model as an organic AI-search channel next to the other channels. Adstock, saturation and the revenue coefficient belong in that model, estimated with business outcomes and controls. The export applies none of them.
+
+<Callout title="What this doesn't tell you">
+AI Search Impressions are modeled exposure: not logged impressions, unique reach, clicks or sales, and not proof that exposure caused anything. Whether the series explains business outcomes is a question for the model that uses it, not for this calculation.
+</Callout>

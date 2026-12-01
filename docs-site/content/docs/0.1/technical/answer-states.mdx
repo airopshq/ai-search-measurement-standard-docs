@@ -1,0 +1,89 @@
+---
+title: Collect and classify answers
+description: Define which tracked answers count, keep missing answers missing, and put every observed answer in exactly one state.
+---
+
+Demand tells us how often a question is asked. The second half of the calculation asks how the brand does when an engine answers it. We find out by asking the engine our tracked prompts on a schedule and reading the answers.
+
+Say we collected 20 answers to a prompt this month. In 6 the engine recommends the brand, in 4 it mentions the brand positively without recommending it, in 2 it mentions it neutrally, and in the other 8 the brand is absent or only mentioned negatively. Before we can score anything, every one of those 20 answers needs exactly one label. This page is about getting those labels right; the [next step](/docs/technical/answer-scores) turns them into a score.
+
+## Which answers count
+
+### The answer frame
+
+First we define the answer frame for a prompt and period: the engine and version, locale, region, collection policy, how duplicates are identified, and which version of the labels we use. Blank answers and duplicates are removed before counting, and the number of answers examined and kept is reported. Each remaining answer gets one vote. Call the number of usable answers for prompt $k$ in period $p$ $n_{kp}$.
+
+### Missing is not zero
+
+Missing data needs care. An answer that doesn't mention the brand is real evidence: the brand was absent. But if we didn't collect an answer, or the label failed, we don't know how the brand would have done. So a missing answer is missing, not a zero. If a prompt has no usable answers in a period, its score stays empty rather than being filled with zero or with a prior.
+
+<Motion
+  name="frame-animated"
+  still="answer-frame"
+  width={772}
+  height={274}
+  alt="Animation: 24 scheduled runs of one prompt in a month, drawn as answer cards. Four are flagged: a blank answer, a duplicate of an earlier run, an answer whose label failed and a run that was never collected. They are set aside with their reason, leaving 20 usable answers, n equals 20, one vote each. On the right, a weekly score for the same prompt has no usable answers in week 4, so that week stays empty. Filling it with zero would draw a fake drop."
+  steps={[
+    { label: 'Collections', at: 0, until: 2.0 },
+    { label: 'Flag problems', at: 2.4, until: 4.8 },
+    { label: 'Set aside', at: 5.3, until: 8.8 },
+    { label: 'Usable answers', at: 9.3, until: 11.0 },
+    { label: 'Missing week', at: 11.5, until: 13.6 },
+    { label: 'Not a zero', at: 13.9, until: 15.8 },
+  ]}
+/>
+
+### Label versions
+
+Over a long window the labels may come from more than one model version. Reading a historical trend needs consistent label definitions, version records and checks on disagreements.
+
+## Six answer states
+
+Each observed answer goes into **exactly one** of six states. Recommendation takes priority, so an answer that recommends the brand never also gets credit as a mention:
+
+| State | Meaning | Example share |
+|---|---|---:|
+| $R$ | The answer recommends the brand | 6 of 20 |
+| $P$ | Positive mention, no recommendation | 4 of 20 |
+| $N$ | Neutral mention, no recommendation | 2 of 20 |
+| $D$ | Negative mention only | 1 of 20 |
+| $X$ | Mention with unknown sentiment | 0 of 20 |
+| $O$ | The brand is absent | 7 of 20 |
+
+### The decision rule
+
+The rule behind the table is a short decision tree. For answer $\ell$, write $r_\ell=1$ if it recommends the brand, $m_\ell=1$ if it mentions the brand, and $s_\ell$ for the sentiment of the mention ($+$, $0$, $-$ or unknown). Then:
+
+1. If the answer recommends the brand, it's $R$. Nothing else is checked.
+2. Otherwise, if it doesn't mention the brand, it's $O$.
+3. Otherwise the sentiment decides: $P$, $N$, $D$ or $X$.
+
+<Motion
+  name="states-animated"
+  still="answer-states"
+  width={772}
+  height={312}
+  alt="Animation: twenty answers pass one at a time through three questions. Does the answer recommend the brand? If yes, it is a recommendation, credit 1: 6 of 20. If not, does it mention the brand? If not, it is absent, credit 0: 7 of 20. If it does, the sentiment decides: positive, credit 0.25, 4 answers; neutral, credit 0.10, 2; negative, credit 0, 1; unknown, credit 0, none. Because recommendation is checked first, every answer lands in exactly one state and the shares add up to one."
+  steps={[
+    { label: 'The questions', at: 0, until: 1.8 },
+    { label: 'Recommendation first', at: 2.0, until: 6.0 },
+    { label: 'Mentions and sentiment', at: 6.0, until: 17.6 },
+    { label: 'One state each', at: 18.0, until: 19.8 },
+  ]}
+/>
+
+### Shares add up to one
+
+Because the states don't overlap, their counts add up to the number of usable answers $n$ and their shares add up to one:
+
+$$
+\theta_R+\theta_P+\theta_N+\theta_D+\theta_X+\theta_O=1 .
+$$
+
+Here $\theta_R$ is the share of answers in state $R$, $\theta_P$ the share in state $P$, and so on.
+
+A recommendation implies a mention, so a record with a recommendation but no mention is a data problem to check, not a seventh state.
+
+<Callout title="What this doesn't tell you">
+The states describe the tracked answers we collected, not the answers real people received. Whether those match is an assumption, tested in [instrument validation](/docs/technical/instrument-validation). And a label is a model's reading of an answer, which can be wrong.
+</Callout>

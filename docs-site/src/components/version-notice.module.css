@@ -1,0 +1,16 @@
+.notice {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--docs-rule);
+  border-radius: var(--r-sm);
+  background: var(--docs-warm);
+  color: var(--docs-ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.notice a {
+  color: var(--docs-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

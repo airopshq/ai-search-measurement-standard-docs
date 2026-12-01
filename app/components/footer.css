@@ -1,0 +1,9 @@
+/* Footer, shared with the main site (extracted from app/landing.css). Sizes are in cqw, so the stage is a size container. */
+.lp-stage{container-type:inline-size;container-name:lp;min-width:0}
+.ftw{position:relative;overflow:hidden;background:#12110f;color:#1d1b19;aspect-ratio:16/9;max-height:100vh;width:100%}
+.ftw-logo{--wm-rule:max(1px,.52cqw);position:absolute;left:2cqw;bottom:3cqw;display:block;width:96cqw;height:auto;color:#1d1b19}
+
+/* Theme: dark footer in dark mode (as on the main site); in light mode the same footer on the light page ground. */
+html:not(.dark) .ftw{background:#fff;color:#efece8;border-top:1px solid #e7e4e0}
+html:not(.dark) .ftw-logo{color:#efece8}
+html.dark .ftw{background:#12110f;color:#1d1b19}

@@ -1,0 +1,753 @@
+/*
+ * Documentation shell. Editorial identity:
+ * warm white paper, near-black Saans with Serrif display type, a single beige accent, ruled lists.
+ *
+ * This module is the only place the docs are themed. It maps the palette onto the
+ * Fumadocs colour tokens (--color-fd-*) and styles Fumadocs' stable hooks
+ * ([id=nd-sidebar], [id=nd-toc], [id=nd-subnav], [data-toc-popover], ...).
+ * Tokens are also set on <body> so portalled UI (search dialog, "Open" popover)
+ * matches. CSS Modules would hash #ids, so ids are matched with [id='...'].
+ * Every other selector needs `.root`, so the theme stays scoped to the docs.
+ */
+
+/* Palette and Fumadocs tokens: light */
+.root,
+:global(body):has(.root) {
+  --docs-ink: #1d1b19;
+  --docs-ink-soft: #363430;
+  --docs-muted: #5a524a;
+  --docs-green: #1d1b19;
+  --docs-beige: #726e68;
+  --docs-paper: #ffffff;
+  --docs-warm: #f7f6f3;
+  --docs-warm-strong: #e7e4e0;
+  --docs-code: #f7f6f3;
+  --docs-rule: #e7e4e0;
+  --docs-link: #1d1b19;
+  --docs-link-rule: #b8b1aa;
+  --docs-link-hover: #f2f0ed;
+
+  --color-fd-background: var(--docs-paper);
+  --color-fd-foreground: var(--docs-ink);
+  --color-fd-muted: var(--docs-warm);
+  --color-fd-muted-foreground: var(--docs-muted);
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: var(--docs-ink);
+  --color-fd-card: var(--docs-warm);
+  --color-fd-card-foreground: var(--docs-ink);
+  --color-fd-border: var(--docs-rule);
+  --color-fd-primary: var(--docs-green);
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: var(--docs-warm);
+  --color-fd-secondary-foreground: var(--docs-ink);
+  --color-fd-accent: var(--docs-warm-strong);
+  --color-fd-accent-foreground: var(--docs-ink);
+  --color-fd-ring: var(--docs-beige);
+  --color-fd-overlay: rgb(29 27 25 / 0.5);
+}
+
+/* Palette and Fumadocs tokens: dark */
+:global(.dark) .root,
+:global(.dark) :global(body):has(.root) {
+  --docs-ink: #efece7;
+  --docs-ink-soft: #c8c3bc;
+  --docs-muted: #b8b1aa;
+  --docs-green: #f7f6f3;
+  --docs-beige: #b8b1aa;
+  --docs-paper: #12110f;
+  --docs-warm: #1d1b19;
+  --docs-warm-strong: #302c27;
+  --docs-code: #171513;
+  --docs-rule: #2e2b27;
+  --docs-link: #f7f6f3;
+  --docs-link-rule: #5a524a;
+  --docs-link-hover: #26231f;
+
+  --color-fd-popover: #1d1b19;
+  --color-fd-primary-foreground: #12110f;
+  --color-fd-overlay: rgb(0 0 0 / 0.5);
+}
+
+:global(body):has(.root) {
+  background-color: var(--docs-paper);
+  color: var(--docs-ink);
+}
+
+/* Fumadocs re-themes the sidebar in dark mode (`.dark #nd-sidebar`). Keep our tokens. */
+:global(.dark) .root :global(#nd-sidebar) {
+  --color-fd-muted: var(--docs-warm);
+  --color-fd-secondary: var(--docs-warm);
+  --color-fd-muted-foreground: var(--docs-muted);
+}
+
+.root {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--docs-paper);
+  color: var(--docs-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.root :focus-visible {
+  outline: 3px solid var(--docs-beige);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ───────── Header (tablet and desktop) ───────── */
+
+.header {
+  /* Empty spacer. The site Menu button floats over it, as everywhere else on the site. */
+  display: none;
+  height: 76px;
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 32px);
+  height: 100%;
+  padding-inline: clamp(20px, 2.6vw, 32px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  color: var(--docs-ink);
+  text-decoration: none;
+}
+
+.brandMark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: var(--docs-green);
+}
+
+.brandText {
+  color: var(--docs-ink);
+  font-family: var(--font-serif);
+  font-feature-settings: 'ss01' 0;
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.search {
+  width: 216px;
+  height: 40px;
+  padding: 0 8px 0 14px;
+  gap: 8px;
+  border: 1px solid var(--docs-rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--docs-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.search:hover {
+  background: var(--docs-warm);
+  color: var(--docs-ink);
+}
+
+.search kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--docs-rule);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--docs-muted);
+  font: inherit;
+  font-size: 12px;
+}
+
+.theme {
+  border-color: var(--docs-rule);
+  background: transparent;
+  color: var(--docs-muted);
+}
+
+.theme:hover {
+  background: var(--docs-warm);
+}
+
+/* Offsets Fumadocs' sticky sidebar and mobile bar below our header. */
+.container {
+  --fd-banner-height: 0px;
+}
+@media (max-width: 767px) {
+  .header { display: block; }
+  .container { --fd-banner-height: 76px; }
+}
+
+/* Tablet: compact icon-only search (the accessible name is kept) */
+@media (max-width: 1279px) {
+  .search {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+
+  .search kbd {
+    display: none;
+  }
+}
+
+/* Narrow tablet and phone: stacked wordmark */
+@media (max-width: 1099px) {
+  .brandText {
+    white-space: normal;
+    max-width: 11em;
+    font-size: 1.0625rem;
+  }
+}
+
+/* ───────── Mobile bar and drawer (stock Fumadocs, restyled) ───────── */
+
+.root [id='nd-subnav'] {
+  background: var(--docs-paper);
+  border-bottom: 1px solid var(--docs-rule);
+  backdrop-filter: none;
+}
+
+.root [id='nd-subnav'] a {
+  text-decoration: none;
+}
+
+.root [id='nd-subnav'] button {
+  color: var(--docs-ink);
+}
+
+.root [id='nd-sidebar-mobile'] {
+  background: var(--docs-paper);
+  color: var(--docs-ink);
+  border-inline-start: 1px solid var(--docs-rule);
+}
+
+/* ───────── Sidebar: organised page tree, no boxes ───────── */
+
+.root [id='nd-sidebar'] {
+  background: transparent;
+  border-inline-end: 0;
+  font-size: 15px;
+}
+
+/* Brand, search and theme live in the header. The sidebar is navigation only. */
+.root [id='nd-sidebar'] a:has(.brandText),
+.root [id='nd-sidebar'] [data-search-full]:not(.sbFooter *),
+.root :is([id='nd-sidebar'], [id='nd-sidebar-mobile']) div:has(> [data-theme-toggle]):not(.sbFooter, .sbFooter *) {
+  display: none;
+}
+
+.root [id='nd-sidebar'] > div:first-child {
+  padding: var(--m, clamp(22px, 5.56vw, 80px)) 16px 0 var(--m, clamp(22px, 5.56vw, 80px));
+}
+
+.root [id='nd-sidebar'] > div:first-child > div:first-child {
+  justify-content: flex-end;
+}
+
+.root :is([id='nd-sidebar'], [id='nd-sidebar-mobile']) :is(a, button[aria-expanded]) {
+  border-radius: 6px;
+  color: var(--docs-muted);
+  line-height: 1.4;
+}
+
+.root :is([id='nd-sidebar'], [id='nd-sidebar-mobile']) a {
+  padding-block: 8px;
+}
+
+.root :is([id='nd-sidebar'], [id='nd-sidebar-mobile']) :is(a, button[aria-expanded]):hover {
+  background: transparent;
+  color: var(--docs-ink);
+  text-decoration: none;
+}
+
+.root :is([id='nd-sidebar'], [id='nd-sidebar-mobile']) a[data-active='true'] {
+  position: relative;
+  background: transparent;
+  color: var(--docs-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Group labels from the content meta files (---Label---). */
+.root :is([id='nd-sidebar'], [id='nd-sidebar-mobile']) p {
+  margin-top: 28px;
+  margin-bottom: 6px;
+  /* Tertiary: quieter than the links beneath it. */
+  color: color-mix(in srgb, var(--docs-muted) 70%, transparent);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.root :is([id='nd-sidebar'], [id='nd-sidebar-mobile']) p:first-child {
+  margin-top: 4px;
+}
+
+/* ───────── Table of contents: modest ───────── */
+
+.root [id='nd-toc'] {
+  padding-top: 56px;
+}
+
+.root [id='toc-title'] {
+  color: var(--docs-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.root [id='nd-toc'] a {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.root [data-toc-popover] > header {
+  background: var(--docs-paper);
+  border-bottom: 1px solid var(--docs-rule);
+  backdrop-filter: none;
+}
+
+.root [data-toc-popover-trigger] {
+  font-size: 14px;
+}
+
+/* ───────── Article ───────── */
+
+.article {
+  width: 100%;
+  max-width: 840px;
+  gap: 0;
+  padding: 28px clamp(20px, 4vw, 44px) 96px;
+}
+
+.article[data-full='true'] {
+  max-width: 1100px;
+}
+
+@media (min-width: 1280px) {
+  .article {
+    padding-top: 56px;
+    padding-inline: 32px;
+  }
+}
+
+.breadcrumb {
+  margin-bottom: clamp(20px, 3vw, 32px);
+  font-size: 14px;
+}
+
+.breadcrumb a:hover {
+  color: var(--docs-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.title {
+  margin: 0;
+  max-width: 16em;
+  color: var(--docs-ink);
+  font-family: var(--font-serif);
+  font-size: clamp(2.125rem, 1.1rem + 3vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.description {
+  max-width: 38rem;
+  margin: clamp(16px, 2vw, 24px) 0 0;
+  color: var(--docs-muted);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-top: clamp(24px, 3vw, 32px);
+  padding-block: 10px;
+  border-block: 1px solid var(--docs-rule);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: -10px;
+}
+
+.action {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--docs-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.action:hover,
+.action[data-popup-open] {
+  background: var(--docs-warm);
+  color: var(--docs-ink);
+}
+
+/* ───────── Reading body ───────── */
+
+.body {
+  --tw-prose-size: 1;
+  --tw-prose-body: var(--docs-ink-soft);
+  --tw-prose-headings: var(--docs-ink);
+  --tw-prose-bold: var(--docs-ink);
+  --tw-prose-links: var(--docs-link);
+  --tw-prose-counters: var(--docs-muted);
+  --tw-prose-bullets: var(--docs-muted);
+  --tw-prose-hr: var(--docs-rule);
+  --tw-prose-th-borders: var(--docs-ink);
+  --tw-prose-td-borders: var(--docs-rule);
+  margin-top: clamp(32px, 4vw, 48px);
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 1100px) {
+  .body {
+    --tw-prose-size: 1;
+  }
+}
+
+.body :is(h2, h3, h4):not(:global(.not-prose) *) {
+  color: var(--docs-ink);
+  scroll-margin-top: 100px;
+  text-wrap: balance;
+}
+
+.body h2:not(:global(.not-prose) *) {
+  margin-top: 1.9em;
+  margin-bottom: 0.6em;
+  font-family: var(--font-serif);
+  font-size: 1.75em;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.body h3:not(:global(.not-prose) *) {
+  margin-top: 1.9em;
+  margin-bottom: 0.5em;
+  font-size: 1.25em;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.body h4:not(:global(.not-prose) *) {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.body > :first-child {
+  margin-top: 0;
+}
+
+.body strong {
+  font-weight: 650;
+}
+
+/* Quiet, consistently underlined reading links. Cards and heading anchors stay separate. */
+.body a:not([data-card], :global(.not-prose), :global(.not-prose) *) {
+  color: var(--docs-link);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--docs-link-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-skip-ink: auto;
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: color 160ms ease, text-decoration-color 160ms ease, background-color 160ms ease;
+}
+
+.body a:not([data-card], :global(.not-prose), :global(.not-prose) *):hover {
+  color: var(--docs-green);
+  background-color: var(--docs-link-hover);
+  text-decoration-color: currentColor;
+}
+
+.body a:not([data-card], :global(.not-prose), :global(.not-prose) *):focus-visible {
+  background-color: var(--docs-link-hover);
+  text-decoration-color: currentColor;
+  outline: 2px solid var(--docs-green);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body a {
+    transition: none;
+  }
+}
+
+.body blockquote {
+  margin-inline: 0;
+  padding-inline-start: 1.25em;
+  border-inline-start: 3px solid var(--docs-beige);
+  color: var(--docs-ink);
+  font-style: normal;
+  font-weight: 450;
+}
+
+.body blockquote :is(p:first-of-type, p:last-of-type)::before,
+.body blockquote :is(p:first-of-type, p:last-of-type)::after {
+  content: none;
+}
+
+.body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* Inline code */
+.body :not(pre) > code:not(:global(.not-prose) *) {
+  padding: 0.12em 0.36em;
+  border: 0;
+  border-radius: 5px;
+  background: var(--docs-warm-strong);
+  color: var(--docs-ink);
+  font-size: 0.88em;
+}
+
+/* Code blocks: readable; they scroll inside the block instead of overflowing the page */
+.body figure:global(.shiki) {
+  margin-block: 1.6em;
+  border-color: var(--docs-rule);
+  border-radius: 10px;
+  background: var(--docs-code);
+  color: var(--docs-ink);
+}
+
+.body figure:global(.shiki) pre {
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+/* Tables: ruled, not boxed. The Fumadocs wrapper provides horizontal scroll. */
+.body table:not(:global(.not-prose) *) {
+  min-width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.94em;
+  line-height: 1.5;
+}
+
+.body :is(th, td):not(:global(.not-prose) *) {
+  min-width: 7.5rem;
+  padding: 0.75em 1em 0.75em 0;
+  border-inline: 0;
+  border-bottom: 1px solid var(--docs-rule);
+  background: transparent;
+  vertical-align: top;
+}
+
+.body th:not(:global(.not-prose) *) {
+  padding-bottom: 0.6em;
+  border-bottom: 1px solid var(--docs-ink);
+  color: var(--docs-ink);
+  font-weight: 650;
+}
+
+.body div[tabindex='0']:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ───────── Previous / next ───────── */
+
+.pager {
+  order: 1;
+  gap: 16px;
+  margin-top: 48px;
+}
+
+/* Previous / next as cards. */
+.pager > a {
+  gap: 6px;
+  padding: 22px 24px;
+  border: 1px solid var(--docs-rule);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--docs-ink);
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.pager > a:hover {
+  background: var(--docs-warm);
+  border-color: var(--docs-link-rule);
+  color: var(--docs-ink);
+}
+
+.pager > a > div {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.pager > a > p {
+  color: var(--docs-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.body :global(.katex-display) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.8rem 0.25rem;
+  font-size: 1.05em;
+}
+.body :global(.katex) {
+  color: inherit;
+  font-size: 1.089em;
+  overflow-wrap: normal;
+}
+.body :global(.katex-display > .katex) {
+  width: max-content;
+  min-width: 100%;
+}
+
+.body > details {
+  margin-block: 1.5rem;
+  border-block: 1px solid var(--docs-rule);
+  padding-block: .25rem;
+}
+.body > details > summary {
+  padding: .75rem .25rem;
+  font-size: .875rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+.body > details > :not(summary) { margin-inline: .25rem; }
+
+/* ───────── Sidebar footer: search + theme, bottom left ───────── */
+.sbFooter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.sbFooter > :first-child:not([data-theme-toggle]) { flex: 1; min-width: 0; }
+.sbFooter .search { width: 100%; }
+@media (max-width: 1279px) {
+  .sbFooter .search { width: 100%; justify-content: flex-start; padding: 0 12px; font-size: 14px; }
+  .sbFooter .search kbd { display: inline-block; margin-left: auto; }
+}
+
+/* The site header already carries the wordmark, so the stock mobile bar drops its copy. */
+.root [id='nd-subnav'] a:has(.brandText) { display: none; }
+.root [id='nd-subnav'] { justify-content: flex-end; }
+
+/* The site Menu button floats over the top of the mobile page-tree drawer. */
+.root [id='nd-sidebar-mobile'] { padding-top: 64px; }
+
+/* Left nav and Menu button share the site's global margin (--m). */
+.root { --m: clamp(22px, 5.56vw, 80px); }
+.root [id='nd-sidebar'] { padding-inline-start: 0; }
+.root [id='nd-sidebar'] > div { padding-inline: var(--m) 16px; }
+.root [id='nd-sidebar'] > div:not(:first-child):not(:last-child) { padding-inline: max(0px, calc(var(--m) - 24px)) 8px; }
+@media (min-width: 768px) { .root div.container { --fd-sidebar-width: calc(var(--m) + 280px); } }
+.root [id='nd-sidebar'] > div:first-child { padding-top: var(--m); }
+.root [id='nd-sidebar'] [data-radix-scroll-area-viewport] > div, .root [id='nd-sidebar'] nav { padding-inline: 0; }
+.article { padding-top: calc(var(--m) + 8px); }
+@media (max-width: 767px) { .article { padding-top: 28px; } .root [id='nd-sidebar-mobile'] { padding-inline: 16px; } }
+.eyebrow {
+  margin: 0 0 14px;
+  color: var(--docs-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+
+/* Reading text matches the main site: same tracking, and in dark mode slightly lower contrast
+   so long passages don't glare. */
+.body :is(p, li) { letter-spacing: 0.01em; }
+:global(.dark) .body :is(p, li, td) { -webkit-font-smoothing: antialiased; line-height: 1.8; }
+:global(.dark) .body strong { color: #e3dfd9; }
+
+/* Mobile: the page-tree button floats top left, mirroring the site Menu button on the right.
+   Search lives at the bottom of the page-tree drawer instead of in the bar. */
+@media (max-width: 767px) {
+  .root [id='nd-subnav'] {
+    position: fixed;
+    inset: 16px auto auto 16px;
+    z-index: 45;
+    width: auto;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .root [id='nd-subnav'] > a,
+  .root [id='nd-subnav'] > div,
+  .root [id='nd-subnav'] button[data-search] { display: none; }
+  .root [id='nd-subnav'] button[aria-controls='nd-sidebar-mobile'] {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--docs-rule);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--docs-paper) 86%, transparent);
+    color: var(--docs-ink);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .root [id='nd-sidebar-mobile'] {
+    padding-top: 76px;
+    inset-inline: 0 auto;
+    left: 0;
+    right: auto;
+    border-inline-start: 0;
+    border-right: 1px solid var(--docs-rule);
+  }
+  .root [id='nd-sidebar-mobile'][data-state='open'] { animation: drawerInL .28s cubic-bezier(.22,1,.36,1) both; }
+  .root [id='nd-sidebar-mobile'][data-state='closed'] { animation: drawerOutL .2s cubic-bezier(.4,0,1,1) both; }
+}
+@media (max-width: 767px) { .sbFooter .search kbd { display: none; } }
+
+@keyframes drawerInL { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes drawerOutL { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+/* Placeholder shown while an article streams in after a client navigation. */
+.skeleton { display: flex; flex-direction: column; gap: 14px; }
+.skeleton > span { display: block; height: 1em; width: 100%; max-width: 38rem; border-radius: 6px; background: color-mix(in oklab, var(--color-fd-muted-foreground) 14%, transparent); animation: skeleton-pulse 1.4s ease-in-out infinite; }
+.skeleton > span[data-line='title'] { height: clamp(2.125rem, 1.1rem + 3vw, 3.25rem); max-width: 24rem; margin-bottom: 10px; }
+.skeleton > span[data-line='description'] { height: 1.4em; max-width: 32rem; margin-bottom: 28px; }
+.skeleton > span[data-line='short'] { max-width: 22rem; }
+@keyframes skeleton-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .skeleton > span { animation: none; } }

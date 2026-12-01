@@ -1,0 +1,100 @@
+---
+title: Freeze prompts and period
+description: Keep one fixed set of prompts for the whole reporting window, and choose a window the prompts' answer history can support.
+---
+
+[Topic mapping](/docs/technical/topic-mapping) produces a frozen prompt set. This step decides which of those prompts are measured over which weeks. Two things can go wrong here. If prompts are added or removed partway through, AI Search Impressions change without any change in exposure. And if a prompt's history has gaps, some weeks have no score for it.
+
+## Prompt identity
+
+Each prompt has an identity $k$ that covers its exact wording and how it is collected: engine, market, language and surface. Editing the wording creates a new prompt with its own history; the old series stops at the edit. Running the same wording again, on schedule, adds observations to the same series.
+
+<Motion
+  name="versions-animated"
+  still="history-versions"
+  width={772}
+  height={222}
+  alt="Animation: prompt 14, which airline loyalty program is best, builds ten weeks of history. Its wording is then edited to add for occasional flyers. Prompt 14's series stops at the edit, and prompt 27, the new wording, starts its own history from there. Another run with the same wording and setup would add to the same series."
+  steps={[
+    { label: 'Weekly history', at: 0, until: 5.4 },
+    { label: 'Wording edited', at: 6.0, until: 8.2 },
+    { label: 'New identity', at: 8.6, until: 12.7 },
+    { label: 'Same wording', at: 12.9, until: 13.8 },
+  ]}
+/>
+
+### Wording and setup changes
+
+| Change | Treatment |
+|---|---|
+| Same wording and setup, another run | Another observation of the same prompt |
+| Wording or setup edited | A new prompt; the old history stays separate |
+| A new engine or market | A separate series |
+| The same answer imported twice | One observation after deduplication |
+
+### Engine changes
+
+Engines also change without anyone touching the prompt. Record known engine and collection changes, even when the series continues.
+
+## Choose the reporting period
+
+### Usable answers per week
+
+For prompt $k$ and week $w$, $n_{kw}$ is the number of distinct usable answers: collected under the prompt's setup, with text, and with a valid label. An answer where the brand is absent is usable; it is evidence about the brand. A failed collection or a failed label is not, and it isn't counted as a zero.
+
+A week passes if it has at least $n_{\min}$ usable answers. $E_{kw}$ is 1 for a passing week and 0 otherwise:
+
+$$
+E_{kw}=\mathbf 1\{n_{kw}\ge n_{\min}\}.
+$$
+
+The calendar, time zone and data cutoff are fixed before counting.
+
+### The reporting window
+
+The window $\mathcal W_L$ is the last $L$ complete weeks. A prompt is kept only if every week in the window passes. $K_L$ is the set of prompts that are kept:
+
+$$
+K_L=\left\{k:\ \min_{w\in\mathcal W_L}n_{kw}\ge n_{\min}\right\}.
+$$
+
+A prompt's first answer date overstates how much history it has, because it ignores later gaps and thin weeks. In the example below, 12 prompts have a first answer at least 12 weeks back, 8 have an answer in every one of those weeks, and only 4 have at least five answers every week.
+
+<Motion
+  name="window-animated"
+  still="history-window"
+  width={772}
+  height={432}
+  alt="Animation: a grid of 18 prompts by 24 weeks fills in week by week, colored by usable answers: seven, three or none. The last 12 weeks are outlined as the reporting window. Six prompts that start inside the window fade out, leaving 12 with a first answer at least 12 weeks back. Weeks with no answers are outlined: 8 prompts have at least one answer in every week of the window. Weeks with only three answers are outlined too: 4 prompts have at least five answers every week."
+  steps={[
+    { label: 'History', at: 0, until: 5.4 },
+    { label: 'Window', at: 6.0, until: 8.0 },
+    { label: 'First answer', at: 8.5, until: 10.5 },
+    { label: 'At least 1 a week', at: 11.1, until: 13.4 },
+    { label: 'At least 5 a week', at: 13.9, until: 16.3 },
+  ]}
+/>
+
+A longer window or a higher minimum can only shrink the set. The usual choice is a fixed set with usable answers in every week. Check which questions it keeps before accepting it: a long series built on a narrow set of questions can represent a topic worse than a shorter, broader one.
+
+### Allowing small gaps
+
+If small gaps are acceptable, declare a threshold $\xi$ in advance and keep prompts whose share of passing weeks reaches it. This decides which prompts stay; it doesn't fill in their missing weeks.
+
+## Coverage of the frozen set
+
+Every period is calculated on the same set, so changes in impressions come from demand and answers, not from the list. For each period, report the share of demand that has a score behind it:
+
+$$
+\text{ObservedDemand}_p
+=\frac{\sum_{k}\widehat V_{kp}\,\mathbf 1\{n_{kp}>0\}}
+{\sum_{k}\widehat V_{kp}}.
+$$
+
+Here $p$ is a reporting period, $\widehat V_{kp}$ is the estimated demand for prompt $k$ in that period, and $n_{kp}$ is its number of usable answers. The top sum keeps only the demand of prompts with at least one usable answer.
+
+A topic or question area whose prompts mostly drop out of the window should be reported as thinly covered rather than silently shrunk.
+
+<Callout title="What this doesn't tell you">
+A stable, well-observed set says which prompts can be compared over time. It doesn't say they represent the topic well; prompts that are easy to collect reliably can be a narrow slice of it.
+</Callout>

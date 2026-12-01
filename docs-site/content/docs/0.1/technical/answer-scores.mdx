@@ -1,0 +1,158 @@
+---
+title: Score and smooth
+description: Turn answer states into one brand score per prompt and period, and steady noisy periods with a Dirichlet prior.
+---
+
+Each answer now has one of six states. This step turns the mix of states into one number per prompt and period, the brand score, and then steadies it when a period has only a few answers.
+
+With the [running example](/docs/technical/answer-states) of 20 answers (6 recommendations, 4 positive mentions, 2 neutral mentions, 8 with no credit), and full credit for a recommendation, a quarter for a positive mention and a tenth for a neutral one, the score is
+
+$$
+\frac{6\times1+4\times0.25+2\times0.10}{20}=0.36 .
+$$
+
+A score of 0.36 means each answer is worth, on average, 0.36 recommendations. If 10,000 people ask this question, that's 3,600 AI Search Impressions, as we'll see when we [aggregate](/docs/technical/aggregation-export).
+
+<Motion
+  name="score-animated"
+  still="answer-score"
+  width={772}
+  height={312}
+  alt="Left: twenty answer tiles colored by state, six recommendations, four positive mentions, two neutral mentions, one negative and seven absent. The score is six times one plus four times 0.25 plus two times 0.10, divided by 20, which is 0.36. Right: smoothing adds ten pseudo-answers that follow the prompt's usual mix, two of them recommendations. The recommendation share moves from 0.30 this month toward the prior of 0.20, landing at 0.267."
+  steps={[
+    { label: 'Answers', at: 0.0, until: 2.1 },
+    { label: 'Credits', at: 2.8, until: 4.9 },
+    { label: 'Add up', at: 5.6, until: 8.2 },
+    { label: 'Score', at: 8.4, until: 9.6 },
+    { label: 'Smooth', at: 10.4, until: 13.5 },
+  ]}
+/>
+
+## Credits
+
+The credits are chosen in advance. Recommendations get 1, positive mentions $\alpha_+$, neutral mentions $\alpha_0$, everything else 0, with $0\le\alpha_0\le\alpha_+\le1$. If $\theta$ holds the share of answers in each state, with $\theta_R$, $\theta_P$ and $\theta_N$ the shares of recommendations, positive mentions and neutral mentions, the score is
+
+$$
+C=\theta_R+\alpha_+\theta_P+\alpha_0\theta_N .
+$$
+
+With the example's counts that's $6/20+0.25\times4/20+0.10\times2/20=0.36$. The credits encode a ranking (recommendation, then positive mention, then neutral mention). They aren't conversion probabilities, dollar values or coefficients fitted to business outcomes.
+
+### How much the credits matter
+
+The grid below recomputes the total for a synthetic category under different credits. Demand and answers are the same in every cell. Larger credits always give a larger total, so the credits are fixed in advance and reported with the results.
+
+<Motion
+  name="credits-animated"
+  still="credit-grid"
+  width={772}
+  height={332}
+  alt="Animation: a five by five grid of total AI Search Impressions for positive mention credits 0, 0.1, 0.25, 0.5 and 1 against the same neutral credits. Cells where the neutral credit is above the positive credit are ruled out first. The remaining cells fill from the smallest total, 5.7 million with recommendations only, to the largest, 15.5 million with full credit for any mention. The chosen pair, 0.25 and 0.10, gives 7.5 million; recommendations only is 77% of that and full credit 2.1 times as much."
+  steps={[
+    { label: 'Grid', at: 0, until: 1.2 },
+    { label: 'Ruled out', at: 1.4, until: 3.0 },
+    { label: 'Totals', at: 3.4, until: 9.0 },
+    { label: 'Chosen', at: 9.5, until: 10.9 },
+    { label: 'Extremes', at: 11.2, until: 13.8 },
+  ]}
+/>
+
+## Smoothing
+
+Twenty answers is a small sample. If one month has three recommendations and the next has nine, most of that swing is noise. Smoothing pulls each period's shares a little toward what we usually see for the same prompt, and pulls harder when the period has few answers.
+
+### Five states
+
+To smooth, we merge the negative and unknown-sentiment states into one zero-credit state, leaving five counts: $(R, P, N, D{+}X, O)$. Here $D$ is negative, $X$ is unknown sentiment and $O$ is absent. Write them as $c_{kp}$ for prompt $k$ in period $p$, with $n_{kp}$ answers in total.
+
+### The prior
+
+For each prompt and period, the prior is that prompt's state mix in the **other** periods, with a small floor $\eta$ so that no state gets exactly zero:
+
+$$
+\psi_{k,-p,i}=\frac{\sum_{p'\ne p}c_{kp',i}+\eta}{\sum_{p'\ne p}n_{kp'}+5\eta}.
+$$
+
+$\psi_{k,-p,i}$ is the prior share of state $i$, one of the five states. $c_{kp',i}$ is the count of state $i$ in period $p'$, and the sums run over all periods $p'$ other than $p$, using periods of the same length that don't overlap. Adding $\eta$ (0.5 in our method) to every state, and $5\eta$ to the total, keeps rare states from being ruled out entirely. Keeping six states with six floors would give a slightly different result, which is why the merge comes first.
+
+### The smoothed shares
+
+We then blend this period's counts with the prior, as if the prior were worth $\tau$ extra answers:
+
+$$
+\widetilde\theta_{kp,i}=\frac{c_{kp,i}+\tau\,\psi_{k,-p,i}}{n_{kp}+\tau},
+\qquad
+\widetilde C_{kp}=\widetilde\theta_R+\alpha_+\widetilde\theta_P+\alpha_0\widetilde\theta_N .
+$$
+
+Here $\widetilde\theta_{kp,i}$ is the smoothed share of state $i$ and $\widetilde C_{kp}$ is the smoothed score.
+
+The intuition is easy to check at the extremes. With many answers, $n_{kp}$ dominates and the smoothed share is close to the observed one. With few answers, the $\tau$ pseudo-answers dominate and the share is close to the prior. $\tau=0$ means no smoothing at all.
+
+A quick example: a prompt with 20 answers this period, 6 of them recommendations, and a prior recommendation share of 0.20. With $\tau=10$, the smoothed recommendation share is $(6+10\times0.20)/(20+10)=0.267$, between the observed 0.30 and the prior 0.20.
+
+### One prompt over time
+
+The chart below shows one prompt over 34 weeks, with seven answers a week. The smoothed score varies less from week to week than the raw score, and the increase after the airline launches routes to Europe in May is visible in both.
+
+<Motion
+  name="smooth-animated"
+  still="smoothing-series"
+  width={772}
+  height={292}
+  alt="Animation: the raw weekly score for the prompt best airline to fly to Europe from the US, from seven answers a week, draws in from January to August. It stays below 0.2 until the airline launches routes to Europe in May, then rises with large swings. The prior's weight tau then grows from 0 to 3 and the smoothed line settles toward the prompt's other weeks. The largest jump, 0.75 from seven answers, is pulled to 0.58."
+  steps={[
+    { label: 'Raw weekly score', at: 0, until: 6.5 },
+    { label: 'Launch', at: 6.7, until: 8.0 },
+    { label: 'Add the prior', at: 8.3, until: 12.0 },
+    { label: 'One jumpy week', at: 12.5, until: 14.2 },
+    { label: 'Read it', at: 14.4, until: 15.8 },
+  ]}
+/>
+
+### Choices to declare
+
+We smooth all the state shares, not just the final score, and then compute the score from the smoothed shares. A few choices have to be declared up front: $\tau$, which periods may feed the prior, what happens when a prompt has no prior, and whether periods after $p$ are used.
+
+That last choice matters. Using later periods makes the series **retrospective**: good for describing the past, but not something you could have computed at the time. A forecast or live series must build its priors from earlier periods only. Smoothing makes the series steadier; it doesn't remove uncertainty from labeling, the prior or answer transfer. It's useful to keep the raw rates alongside, and to show how results change with $\tau$.
+
+<details>
+<summary>Uncertainty in the smoothed score</summary>
+
+If we treat the counts as multinomial and the prior as a Dirichlet distribution with parameters $\tau\pi$, the state shares after seeing the data follow
+
+$$
+\theta\mid c\sim\operatorname{Dirichlet}(c+\tau\pi).
+$$
+
+Its mean is the smoothed share $\widetilde\theta$ above. With credit vector $a=(1,\alpha_+,\alpha_0,0,0)$, the variance of the score is
+
+$$
+\operatorname{Var}(C)=\frac{a^{\top}\left[\operatorname{diag}(\mu)-\mu\mu^{\top}\right]a}{n+\tau+1},
+\qquad \mu=\widetilde\theta .
+$$
+
+<Motion
+  name="uncertainty-animated"
+  still="score-uncertainty"
+  width={772}
+  height={412}
+  alt="Animation: with three states for the picture, recommend R, mention M with average credit 0.2 and no credit Z, every mix of states is a point in a triangle whose corners sit at the height of their credit, so the score is the height and lines of equal score are horizontal. The prior, a Dirichlet with parameters 2, 2 and 6, is a cloud near Z. As 20 answers arrive it moves and tightens to Dirichlet 8, 8, 14. Samples from it slide sideways onto the score axis and pile up into the score's distribution: mean 0.320, standard deviation 0.075, plus or minus two standard deviations from 0.17 to 0.47, matching the variance formula. With four times the answers the cloud and the curve narrow to a standard deviation of 0.045, about half, because the spread shrinks like one over the square root of n plus tau plus one."
+  steps={[
+    { label: 'The simplex', at: 0, until: 2.2 },
+    { label: 'Lines of equal score', at: 2.4, until: 6.0 },
+    { label: 'Answers arrive', at: 6.2, until: 10.6 },
+    { label: 'Slide onto the score', at: 10.8, until: 15.6 },
+    { label: 'Mean and spread', at: 15.8, until: 18.4 },
+    { label: 'Four times the answers', at: 18.7, until: 21.9 },
+    { label: 'How fast it shrinks', at: 22.1, until: 23.8 },
+  ]}
+/>
+
+This only covers sampling in the answers, given the labels and the prior. It leaves out uncertainty in demand, answer transfer and the estimated prior. A proper Dirichlet also needs positive parameters for every state; with $\tau=0$ or states that never occur, the smoothing formula still works, but any interval needs a declared treatment for those cases.
+
+</details>
+
+<Callout title="What this doesn't tell you">
+The credits are a declared ranking, not conversion rates, so a score of 0.36 doesn't mean 36% of people were persuaded. Smoothing makes the series steadier but doesn't add information: a period with three answers is still a period with three answers.
+</Callout>

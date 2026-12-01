@@ -1,0 +1,286 @@
+---
+title: Combine panels and scale
+description: Turn corrected match counts from panels with different sizes and age mixes into one monthly volume per prompt.
+---
+
+A panel only tells us what its own participants asked. To say something about a wider population, we have to correct for who happens to be in the panel and then scale up with a total message count for that population.
+
+With two panels the obvious move is to estimate demand from each and add the results. That counts the population twice. Both panels are samples of the same people, so each one is a second opinion about the same number, not an extra slice of it.
+
+This chapter compares three ways to combine them: use one panel alone, average the two normalized estimates, or pool the messages first and normalize once. The examples use two constructed panels, one question and two adult age bands; the same math carries over to more questions and more bands.
+
+## Start with a share
+
+If 100 of 1,000 eligible messages match a question, the question's share is 10%. In a population that sends one million eligible messages, that implies 100,000 requests for the question:
+
+$$
+\widehat S=\frac{A}{M},\qquad \widehat V=T\widehat S.
+$$
+
+$\widehat S$ is the estimated share and $\widehat V$ the estimated number of requests. $A$ is the number of messages assigned to the question, $M$ is **all** eligible messages, and $T$ is the population's total for the same engine, country and month. Unmatched messages stay in $M$. Dropping them would give the question's share of matched traffic, which is a different and larger number.
+
+Notice what the panel gives us here: the share. The total $T$ has to come from somewhere else.
+
+## Panel composition
+
+Suppose a question is more popular among younger adults. A panel that skews young will report more demand for it, even if it measures each age group perfectly. Reweighting fixes that by giving each group the weight it should have under a chosen target.
+
+Here are the counts for our example, with the target mix underneath:
+
+<Figure name="panel-mix" alt="Panel A has 800 eligible messages from ages 18 to 44, where the question's share is 12%, and 200 from ages 45 and over, where it is 4%; unweighted, its question share is 10.4%. Panel B has 200 messages from ages 18 to 44 at 6% and 800 from ages 45 and over at 10%; unweighted, 9.2%. The target is 60% of messages from ages 18 to 44 and 40% from ages 45 and over." />
+
+Panel A is mostly younger adults and Panel B mostly older ones. Our target is **60% of messages from ages 18–44 and 40% from ages 45+**. Those are shares of messages, not people, and the difference matters. If two equally sized groups send ten and one messages per person, they account for about 91% and 9% of messages. A 50/50 split of people would describe something else entirely.
+
+In the formulas, $s$ is the panel, $b$ the age band, $k$ the question and $m$ the month. $M_{sb}$ counts the eligible messages in a panel and band, and $A_{sbk}$ those assigned to the question. We drop $m$ while we work through one month.
+
+## Compare the methods
+
+<Motion
+  name="estimators-animated"
+  still="panel-estimators"
+  width={772}
+  height={392}
+  alt="Animation: a chart whose width is split by the target mix, 0.60 for ages 18 to 44 and 0.40 for ages 45 and over, and whose height is the question's share within each band, so the normalized share is the area. Panel A's area, 12% and 4%, is 8.8%. Panel B's, 6% and 10%, is 7.6%. A 50/50 blend gives 8.2%, with 7.96% to 8.44% for blends from 30/70 to 70/30. Pooling replaces each band's height with the message-weighted pooled rate: in ages 18 to 44, 80% of messages come from Panel A, so the pooled rate moves from the midpoint 9% to 10.8%; in ages 45 and over, 80% come from Panel B, so it moves to 8.8%. The pooled area is 10.0%, or 100,000 of 1,000,000 messages, above both panels, because each panel reports its higher rate in the band where it supplies most messages."
+  steps={[
+    { label: 'Target widths', at: 0, until: 1.7 },
+    { label: 'Panel A', at: 1.9, until: 5.6 },
+    { label: 'Panel B', at: 6.0, until: 9.7 },
+    { label: 'Blend', at: 10.0, until: 12.6 },
+    { label: 'Pool by band', at: 12.9, until: 17.6 },
+    { label: 'Pooled area', at: 17.7, until: 20.6 },
+    { label: 'Why higher', at: 21.0, until: 23.8 },
+  ]}
+/>
+
+| Method | How the panels enter | What decides each panel's influence |
+|---|---|---|
+| Panel A or B alone | Normalize one panel to the target | That panel's question shares within each age band |
+| Blend | Normalize each panel, then average the estimates | A weight you choose, such as 50/50 |
+| Pool | Add up the counts, then normalize once | How many messages each panel has within each age band |
+
+Give one panel more messages while keeping its match rates fixed, and its own estimate doesn't move, but its pull on the pooled estimate grows. Whether those extra messages come from more participants, heavier users or better recording, pooling treats them the same way.
+
+### Normalize each panel on its own
+
+The simplest approach: within each age band, work out the question's share, then average those shares using the target age mix:
+
+$$
+\widehat S^{(s)}_k=\sum_b t_b\frac{A_{sbk}}{M_{sb}},
+\qquad \sum_b t_b=1.
+$$
+
+$\widehat S^{(s)}_k$ is panel $s$'s normalized share for the question, and $t_b$ is the target share of messages for age band $b$. The fraction is the question's share inside that band. So this is a weighted average of within-band shares, with the target deciding the weights. Every band with a positive target needs at least some data in the panel; a band with no messages doesn't have a zero rate, it has no rate.
+
+For Panel A:
+
+$$
+\widehat S^{(A)}_k=0.60(0.12)+0.40(0.04)=0.088.
+$$
+
+For Panel B:
+
+$$
+\widehat S^{(B)}_k=0.60(0.06)+0.40(0.10)=0.076.
+$$
+
+With $T=1{,}000{,}000$ that's 88,000 and 76,000 messages. Both numbers are estimates of the same thing, so they shouldn't be added.
+
+### Blend the two estimates
+
+A blend averages the two estimates with a weight you pick. If $\beta$ is Panel A's weight and $\widehat V^{(A)}_k$ and $\widehat V^{(B)}_k$ are the two panels' volume estimates:
+
+$$
+\widehat V^{\mathrm{blend}}_k
+=\beta\widehat V^{(A)}_k+(1-\beta)\widehat V^{(B)}_k,
+\qquad 0\leq\beta\leq1.
+$$
+
+A 50/50 blend gives 82,000 messages; 30/70 gives 79,600 and 70/30 gives 84,400. Those alternatives are useful as a sensitivity check, but they aren't confidence bounds. Note too that 50/50 means equal weight per panel, not per message.
+
+Blending makes sense when you want to control each panel's influence separately from its size. You still need a reason for the weights and panels that define messages the same way. Blending won't fix participants who appear in both panels, or a bias both panels share.
+
+### Pool first, then normalize
+
+Pooling adds the counts together within each age band before doing anything else:
+
+$$
+M_b=\sum_s M_{sb},\qquad M=\sum_b M_b.
+$$
+
+$M_b$ is the pooled count of eligible messages in band $b$, and $M$ the total across bands. In the example each age band ends up with 1,000 messages, so the pooled data is 50/50 by age. To reach 60/40, every younger-adult message gets weight 1.2 and every older-adult message weight 0.8. In general the weight $w_b$ is the target share divided by the observed share:
+
+$$
+w_b=\frac{t_b}{M_b/M}.
+$$
+
+<Motion
+  name="pool-animated"
+  still="panel-pool"
+  width={772}
+  height={342}
+  alt="Animation: Panel A has 800 messages from ages 18 to 44 and 200 from ages 45 and over; Panel B has 200 and 800. Pooled by band, each band holds 1,000 messages. Reweighting stretches ages 18 to 44 by w equals 1.2, to 960 plus 240, and shrinks ages 45 and over by 0.8, to 160 plus 640, so the bands carry 60% and 40% of the weight. Laid end to end, Panel A's weighted messages make up 56% of the total and Panel B's 44%: omega A equals 0.60 times 0.80 plus 0.40 times 0.20, which is 0.56."
+  steps={[
+    { label: 'Two panels', at: 0, until: 2.4 },
+    { label: 'Pool by band', at: 2.8, until: 7.4 },
+    { label: 'Reweight', at: 8.0, until: 11.8 },
+    { label: 'Panel shares', at: 12.4, until: 16.6 },
+    { label: 'Formula', at: 17.0, until: 19.8 },
+  ]}
+/>
+
+The same weight applies to assigned messages and to all eligible messages, so the weighted share is
+
+$$
+\widehat S^{\mathrm{pool}}_k
+=\frac{\sum_{s,b}w_b A_{sbk}}{\sum_{s,b}w_b M_{sb}}
+=\sum_b t_b\frac{\sum_s A_{sbk}}{\sum_s M_{sb}}.
+$$
+
+The right-hand side shows what's really happening: pooling is the same target-weighted average as before, only now each band's share comes from both panels combined. The pooled younger-adult share is $(96+12)/1{,}000=10.8\%$ and the older-adult share $(8+80)/1{,}000=8.8\%$, so the pooled share and pooled volume are
+
+$$
+\widehat S^{\mathrm{pool}}_k
+=0.60(0.108)+0.40(0.088)=0.10,
+\qquad \widehat V^{\mathrm{pool}}_k=100{,}000.
+$$
+
+That's higher than either panel on its own, which looks odd at first. It happens because the panels mix differently in each band. Panel A supplies 80% of younger-adult messages and Panel B 80% of older-adult ones, and each panel happens to report its higher question rate in exactly the band it dominates.
+
+### Panel contributions
+
+After reweighting, panel $s$ supplies this share of the total message weight:
+
+$$
+\omega_s=\sum_b t_b\frac{M_{sb}}{M_b},
+\qquad \sum_s\omega_s=1.
+$$
+
+Panel A supplies $0.60(0.80)+0.40(0.20)=56\%$, and Panel B the other 44%. That's their share of the denominator, which isn't necessarily their share of matches or of AI Search Impressions.
+
+When could a fixed blend give the same answer as pooling? Only if each panel's share is the same in every age band and the blend weights equal those shares. Otherwise one overall percentage can't capture a mix that changes from band to band, although a particular question might still agree by coincidence.
+
+## More than one margin: IPF
+
+With one demographic margin, the single adjustment above is all you need. With two or more, say age and another supported variable, fixing one can knock the other off target. Iterative proportional fitting (IPF) handles this by adjusting one margin at a time and cycling until all of them are close enough.
+
+### The update
+
+Let $c$ be an observed combination of groups (including the panel, where relevant), and $\phi_c^{(0)}$ its starting share of eligible messages. For demographic dimension $r$, $g_r(c)$ is the cell's group on that dimension and $t_{r,b}$ the target share for group $b$. One update looks like this:
+
+$$
+\phi_c^{(\nu+1)}=\phi_c^{(\nu)}
+\frac{t_{r,g_r(c)}}{\sum_{c':g_r(c')=g_r(c)}\phi_{c'}^{(\nu)}}.
+$$
+
+Here $\phi_c^{(\nu)}$ is the cell's share after $\nu$ updates, and the sum runs over every cell $c'$ in the same group. The fraction is just **target share divided by current share** for the cell's group, and every cell in that group gets the same multiplier. After a full cycle through the margins, measure how far the worst margin still is from its target:
+
+$$
+G=\max_{r,b}\left|\sum_{c:g_r(c)=b}\phi_c-t_{r,b}\right|.
+$$
+
+Stop once $G\leq\varepsilon$, a tolerance you set in advance. Hitting the iteration limit without getting there means the fit didn't converge, and the result shouldn't be used as if it had.
+
+<Motion
+  name="ipf-animated"
+  still="panel-ipf"
+  width={772}
+  height={436}
+  alt="Animation: a table of message shares by age, 18 to 29, 30 to 44 and 45 and over, and region, urban, suburban and rural, drawn as squares sized by share. Bars beside each row show the row sums against their targets of 0.26, 0.32 and 0.42, and bars under each column show the column sums against 0.40, 0.28 and 0.32, with the gap to each target marked as over or short. Fitting age multiplies each row by target over row sum, 1.646, 0.714 and 1.066, which puts every row on target and moves the columns. Fitting region multiplies each column the same way, which puts the columns on target and moves the rows a little. The cycles repeat, faster as the changes shrink. The largest gap falls steeply at first, from 0.13 to 0.022 after one cycle, then more slowly, and drops below the tolerance of ten to the minus four after eleven cycles. Because each step multiplies whole rows or columns, the pattern inside the table is kept."
+  steps={[
+    { label: 'Table', at: 0, until: 0.9 },
+    { label: 'Margins', at: 1.0, until: 2.9 },
+    { label: 'Fit age', at: 3.0, until: 5.6 },
+    { label: 'Fit region', at: 5.6, until: 8.2 },
+    { label: 'Cycle 2', at: 8.2, until: 11.8 },
+    { label: 'Cycles 3 to 11', at: 11.8, until: 23.6 },
+    { label: 'Converged', at: 24.1, until: 26.3 },
+  ]}
+/>
+
+### What the fit guarantees
+
+When the targets can be met, IPF finds the distribution $\phi^*$ that matches them while changing the starting one as little as possible, in this sense:
+
+$$
+\begin{aligned}
+\phi^*&=\underset{q}{\operatorname{argmin}}\;
+\sum_{c:\phi_c^{(0)}>0}\phi_c\log\frac{\phi_c}{\phi_c^{(0)}} \\[0.8em]
+\text{subject to}\quad
+&\sum_{c:g_r(c)=b}\phi_c=t_{r,b},\quad \phi_c\geq0.
+\end{aligned}
+$$
+
+The objective is a measure of distance between the new and starting distributions, and the constraints are the targets. Cells that started empty stay empty: $\phi_c=0$ wherever $\phi_c^{(0)}=0$. And matching the margins doesn't mean the full joint distribution, or behavior within each cell, now matches the population.
+
+| Situation | What happens |
+|---|---|
+| One supported age margin | A single proportional adjustment solves it |
+| Several compatible margins | Cycle the updates and check the residual after each full cycle |
+| A positive target with no data behind it | Ordinary IPF can't create the missing observations |
+| Extreme weights | A small slice of the panel can end up driving the estimate |
+| Margins match but panels record differently | Reweighting demographics doesn't remove that difference |
+
+## Check before combining panels
+
+| Check | Why it matters |
+|---|---|
+| Same message definition | Numerators and denominators have to count the same kind of event |
+| Overlap between panels | Shared messages or participants get counted with too much weight |
+| Comparable recording within cells | More recorded messages can mean better capture rather than more demand |
+| Compatible demographic targets | Shares of people can't quietly stand in for shares of messages |
+| Support and weight concentration | Empty cells and very large weights can dominate the result |
+| Stable panel definitions over time | A change in how a panel records shouldn't look like a demand trend |
+
+Duplicates should be identified from event and participant evidence; two identical short messages aren't proof of the same activity. If overlap can't be resolved, carry that uncertainty forward and compare the result with panel-by-panel estimates.
+
+### Weight concentration
+
+To see how concentrated the weights are, use the Kish effective sample size for positive message weights $u_j$:
+
+$$
+N^{\mathrm{eff}}=\frac{(\sum_j u_j)^2}{\sum_j u_j^2}.
+$$
+
+With equal weights it equals the number of messages; uneven weights pull it down. It isn't the number of independent observations, because messages from the same person are related. Sampling uncertainty should keep each participant's messages together, and uncertainty in the population total, matching error and panel selection sits on top of that.
+
+## From shares to volumes
+
+### Add the matching correction
+
+So far the matching correction has been 1, to keep the panel arithmetic clean. In the full estimator, each panel's assigned counts are multiplied by its [source-month correction](/docs/technical/matching-correction) $\kappa_{sm}$ before anything else. The eligible-message denominator stays as it is:
+
+$$
+\widehat S_{km}
+=\sum_b t_{bm}
+\frac{\sum_s\kappa_{sm}A_{sbkm}}{\sum_s M_{sbm}}.
+$$
+
+Here $\widehat S_{km}$ is the question's share in month $m$ and $t_{bm}$ the target share for band $b$ that month. Reading from the inside out: correct each panel's assigned count, take the question's share within each age band, and average the bands with the target mix. With exclusive assignments and no correction, question shares add up to at most one. Estimated corrections can break that, so check the total across questions rather than clipping individual shares.
+
+### Scale to the population
+
+The last demand step is a single multiplication. $T_m$ is an independently sourced estimate of all eligible messages in the population, engine and month, and $\widehat V_{km}$ is the question's estimated volume for the month:
+
+$$
+\widehat V_{km}=T_m\,\widehat S_{km}.
+$$
+
+In the running example from [matching](/docs/technical/matching), a corrected share of 1.8% and $T_m=50$ million give 900,000 requests for the month.
+
+$T_m$ is applied once, after pooling, reweighting and correction. Nothing in the panel tells us this number, so it's best shown as a range of scenarios. At fixed shares, doubling it doubles every prompt volume and every AI Search Impression downstream. For any other total $T'_m$:
+
+$$
+\widehat V_{km}(T'_m)=\widehat V_{km}(T_m)\,\nicefrac{T'_m}{T_m}.
+$$
+
+The total has to describe the same engine, country, month and definition of an eligible message. If it's a scenario rather than a measured figure, say so. No amount of demographic fitting can check whether its scale is right.
+
+## What comes out
+
+The result is a monthly volume for each prompt, together with the panel frame, the reweighting targets and the diagnostics. Uncertainty comes from several places worth keeping apart: which participants the panel happens to include, matching errors, the reweighting targets and the population total. Resampling should keep each participant's messages together and refit the weights each time; uncertainty in external targets and in $T_m$ is a separate layer on top.
+
+<Callout title="What this doesn't tell you">
+Reweighting fixes the panel's age mix, not what the panel fails to capture. If both panels miss a kind of user, or record messages differently, the estimate inherits that. And the scale of every volume rests on $T_m$, which the panel can't check.
+</Callout>
+
+Next, monthly demand is [spread over weeks](/docs/technical/weekly-allocation).

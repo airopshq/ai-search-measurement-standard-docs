@@ -1,0 +1,72 @@
+---
+title: AI Search Impressions
+description: Combine prompt volume with how your brand appears in answers to estimate its AI search exposure.
+---
+
+AI Search Impressions is a modeled measure of the exposure your brand gets from AI search. It brings together the questions people ask, how often they ask them, and how your brand appears in the answers. The result is an exposure series that teams can evaluate alongside other marketing channels through marketing mix modeling (MMM).
+
+<Motion
+  name="investable-count-animated"
+  still="investable-channel-count"
+  width={1052}
+  height={476}
+  plays={2}
+  alt="Animation: The three panels of the framework, with Count the exposure in focus. People fill the question rows, light up if they saw the brand in the answer, and are counted as weekly AI Search Impressions. Earn and Prove are greyed out."
+/>
+
+[Topic mapping](/docs/topic-mapping) defines the questions to track, and [prompt volume](/docs/prompt-volume) estimates demand for each one. With those in place, we can calculate impressions by combining demand with a score for how the brand shows up.
+
+## Start with recommendations
+
+We use recommendation rate as the main component of the brand score. A recommendation means the model picks your brand as an option for the user to move forward with. It captures an active endorsement of the brand in response to a buyer's question.
+
+Mentions also contribute to exposure, with different credit depending on how the brand is presented. A positive mention earns more credit than a neutral one. This gives us a composite score that prioritizes recommendations while also recognizing other favorable appearances.
+
+For each prompt, we collect answers and classify how the brand appears:
+
+- Recommendations receive full credit.
+- Positive mentions without a recommendation receive partial credit.
+- Neutral mentions without a recommendation receive a smaller amount of credit.
+- Negative mentions, mentions with unclear sentiment, and answers where the brand is absent receive zero credit.
+
+Each answer belongs to one group. When an answer recommends the brand, it receives recommendation credit once. We set the mention credits before calculating the series and keep them consistent across the reporting period.
+
+## Weight the score by prompt volume
+
+For each tracked prompt, multiply its estimated volume by its brand score:
+
+**AI Search Impressions for a prompt = estimated prompt volume × brand score.**
+
+The brand score combines the recommendation rate with the credited positive and neutral mention-only rates. Calculate each prompt's contribution, then add them together for the topic.
+
+Volume gives the visibility metrics context. A recommendation for a question asked 10,000 times contributes more estimated exposure than the same recommendation rate for a question asked 1,000 times. Both questions matter, and their contribution reflects how often people ask them.
+
+## A simple example
+
+Consider a prompt with 10,000 estimated requests in a month. Your brand is recommended in 20% of the collected answers, giving it 2,000 impressions from recommendations.
+
+Now suppose another 20% of answers mention the brand positively without recommending it, and 10% mention it neutrally. With example credits of 0.25 for positive mentions and 0.10 for neutral mentions, the score is:
+
+$$
+0.20 + 0.25 \times 0.20 + 0.10 \times 0.10 = 0.26.
+$$
+
+Multiplying 10,000 requests by 0.26 gives 2,600 AI Search Impressions. A second prompt with the same score and 1,000 estimated requests contributes another 260, bringing the topic total to 2,860.
+
+The [interactive worked example](/docs/technical/worked-example#walk-through-the-whole-calculation) lets you explore how demand, recommendation rates, and mention credits affect the result.
+
+## Connect exposure to business outcomes
+
+The calculation produces an exposure series for each topic over time. Teams can use a weekly or monthly series in an MMM alongside other channels, business outcomes, and relevant controls to evaluate AI search's contribution under the model's assumptions.
+
+This connects visibility tracking to the investment question: how does AI search contribute to the business, and where should the next dollar go? The [Measurement guide](/docs/measurement) explains how to use the series in an MMM and apply the results to investment decisions.
+
+<Callout title="Explore the impressions deep dive">
+Follow how tracked answers become a brand score and combine with demand:
+
+1. [Collect and classify answers](/docs/technical/answer-states)
+2. [Score and smooth](/docs/technical/answer-scores)
+3. [Aggregate and export](/docs/technical/aggregation-export)
+
+[Explore the worked example →](/docs/technical/worked-example)
+</Callout>

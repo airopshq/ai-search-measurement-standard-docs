@@ -1,0 +1,40 @@
+---
+title: Validation
+description: Validate the question instrument, prompt matching, answer scoring, and population interpretation separately.
+---
+
+Validation is not one pass/fail badge. A system can retrieve relevant messages while assigning them incorrectly, produce stable answer rates on an unrepresentative prompt set, or fit demographic margins while remaining biased. Validate each link in the chain. Be clear about which conclusions the evidence supports and which it does not.
+
+The [technical instrument-validation guide](/docs/technical/instrument-validation) adds interval equations, a visual equivalence explanation, and explicit decision rules. The [research paper](/docs/research/prompt-validation) is available as a PDF.
+
+## 1. Validate the prompt instrument
+
+Freeze a versioned set before evaluating outcomes. Test question coverage, audience sensitivity, situational phrasing, short versus detailed wording, repeat stabilization, and generated-versus-real prompt equivalence. Change one dimension at a time and hold engine, locale, region, collection policy, and repeat design fixed. Report question-level rates and denominators; pooled rates can conceal effects or composition changes.
+
+For binary mention/recommendation rates, use an interval appropriate to the sample size (for example, Wilson intervals). For comparisons, set a practical equivalence margin in advance. An interval overlapping zero does not prove equivalence; equivalence requires the full interval to lie within the prespecified band. Correct for or clearly qualify multiple comparisons.
+
+## 2. Validate matching and assignment
+
+Measure retrieval coverage separately from verifier quality. Audit accepted and rejected candidate pairs using independent reference labels where feasible. Sample across sources, months, and similarity strata; document inclusion probabilities and weighting. Precision among accepted candidates and recall within a candidate set are not full-frame precision/recall. Similarity depth and early stopping can omit valid matches, while a verifier can reject true matches. Agreement between two models is not independent ground truth.
+
+Check exclusive assignment, deterministic tie-breaking, unmatched denominators, and overlap behavior. A fixed inventory is essential: adding a neighboring prompt can redirect assignments even if underlying messages do not change.
+
+## 3. Validate calibration and scale
+
+Report the provenance and unit of every benchmark. People shares and message shares target different quantities. Check support for all target cells, achieved margin residuals, convergence, excluded unknown demographics, weight distribution, and effective sample size. IPF/raking enforces specified margins on supported cells; it cannot infer missing cells, repair unmeasured selection, or establish that panel capture matches the target surface.
+
+Separate the estimated prompt share from the assumed total eligible-message count. Show totals and unit sensitivity under plausible volume scenarios. A correct demographic fit does not validate the total scale.
+
+## 4. Validate answer scoring
+
+Use explicit mutually exclusive labels and audit automated labels against reference review. Report answer counts, missing/unobserved states, deduplication, model versions, and disagreements. Recommendation must not receive additional mention credit. Monitor whether the tracked answer-generation process transfers to real user messages; platform, wording, geography, and model version can alter answers.
+
+## 5. Validate stability and downstream use
+
+Track time-series revisions, prompt and answer coverage, changes in engines, and sensitivity to smoothing and weekly allocation. Retrospective smoothing or centered timing windows may use future data and are not valid as real-time forecasts without redesign.
+
+If using MMM, test alternative controls, transformations, and priors and report model uncertainty. If claiming incremental impact, use a credible controlled design. GA4/UTM and HDYHAU measure observable attribution paths, not total exposure or causal effect. Paid-equivalent value is directional only.
+
+## Evidence statement template
+
+> For **[population/surface/period]**, this estimate uses **[inventory version and sources]**. Demand is **[observed/panel-estimated]** and scaled using **[target and total-volume assumption]**. Answers were **[collection and labeling method]**. Validation covered **[audits/tests]**; unresolved limitations include **[gaps]**. The result represents **[exposure/association/attribution/causal effect]**, not **[unsupported interpretation]**.

@@ -1,0 +1,190 @@
+---
+title: Map topics and generate prompts
+description: Define a topic as a category within an explicit scope, write the buyer questions people ask inside it, and decide how each question is tracked.
+---
+
+Every number later in the methodology is computed over a fixed set of tracked prompts. This page is about where that set comes from: which questions belong to a topic, how they are written from real buyer signals, and which properties of a prompt are tracked because they change how a brand shows up.
+
+The running example is an airline. The topic is air travel in the United States, in English, on ChatGPT.
+
+## Topics
+
+### What a topic is
+
+A topic $T$ is the unit of measurement:
+
+$$
+T=\text{category}\times\text{scope}.
+$$
+
+The multiplication sign is not arithmetic. It marks the intersection of two coordinates, and changing either one defines a different topic. The **category** is a product category the brand competes in, described without brand names and regardless of what the brand's own product does: "air travel", not a particular airline. The **scope** states the region, language and answer engine, and anything explicitly excluded. "Air travel, United States, English, ChatGPT" is one topic; the same category in the United Kingdom is another.
+
+A topic is the right altitude for measurement because it follows a whole buyer journey for one category. A brand with several product lines or markets has several topics.
+
+<Motion
+  name="topics-animated"
+  still="topic-structure"
+  width={772}
+  height={332}
+  alt="Animation: the air travel category and its scope, United States, English and ChatGPT, intersect to form one topic. Inside the topic, buyer questions appear in question areas such as baggage, loyalty programs and flights to Europe. Each question carries one of four fixed funnel stages: awareness, consideration, evaluation and purchase, so the topic covers the whole buyer journey."
+  steps={[
+    { label: 'Category', at: 0, until: 1.6 },
+    { label: 'Scope', at: 1.8, until: 3.6 },
+    { label: 'One topic', at: 3.9, until: 5.6 },
+    { label: 'Question areas', at: 6.0, until: 9.0 },
+    { label: 'Funnel stages', at: 9.4, until: 12.8 },
+  ]}
+/>
+
+### Inside a topic
+
+Every tracked question carries two labels.
+
+- A **question area** groups questions about the same buyer decision, such as baggage, loyalty programs or flights to Europe. Areas organize the inventory and the reports; they are not separate topics.
+- A **funnel stage** places the question on the buyer journey. The stages are fixed:
+
+| Stage | The buyer wants to | Example question |
+|---|---|---|
+| Awareness | learn about the category or the problem | How do budget airlines keep fares so low? |
+| Consideration | discover options and shortlists | Which airlines fly nonstop to Lisbon? |
+| Evaluation | compare fit, features and constraints | Which airline has the most legroom in economy? |
+| Purchase | price, book or set up | When is the cheapest time to book a flight? |
+
+Coverage comes before filling stages. If a stage has no supported question in an area, the gap is recorded rather than filled with an off-topic one.
+
+### What a prompt is made of
+
+A prompt is built from a buyer question, an audience, a context, a phrasing form and a source, and its answer is collected on an engine in a region and locale:
+
+$$
+\text{prompt}=\text{build}(\text{question},\text{audience},\text{context},\text{phrasing},\text{source}\mid T),\qquad \text{answer}=\text{collect}(\text{prompt},\text{engine},\text{region},\text{locale}).
+$$
+
+The vertical bar means construction is constrained by the topic. Not every coordinate is worth tracking separately; [instrument validation](/docs/technical/instrument-validation) tests which ones change the measured outcome. The tests settle three of them: an audience, or persona, often moves the result, so personas are tracked; a situational rewording of the same question rarely does, so context is held fixed rather than varied; and long-tail detail can move it, so the set mixes short and long-tail prompts. Each tracked prompt is run 10 times per period, the point by which most rates settle.
+
+## Build the prompt set
+
+Six steps turn a topic into a frozen set of tracked prompts.
+
+### 1. Describe the topic
+
+The topic gets a name and a one-sentence description. Together they define the scope that every later relevance decision is checked against, so the description has to separate the category from its neighbors: air travel, not travel insurance or hotels.
+
+### 2. Collect buyer signals
+
+Questions are written from evidence of what people ask, not from a model's imagination. A model first maps the buyer decisions in the category into question areas and proposes a few searches for each. Those searches collect evidence from several sources:
+
+| Source | What it contributes | What it doesn't establish |
+|---|---|---|
+| Panel queries | Real messages people sent to ChatGPT, retrieved by similarity | How often each question is asked in the population |
+| SEO keywords | Search queries with their search volume | That the wording is an AI prompt |
+| People also ask | Questions Google surfaces for the searches | Population demand |
+| Competitor keywords | Non-branded search terms that category providers rank for | That every term belongs to the category |
+
+Panel queries are found by meaning rather than by shared words. Each query is turned into an embedding, a list of numbers that places similar queries close together, and closeness is measured with cosine similarity:
+
+<Split>
+<div>
+
+$$
+\cos(\mathbf u,\mathbf v)=\frac{\mathbf u\cdot\mathbf v}{\lVert\mathbf u\rVert\,\lVert\mathbf v\rVert}.
+$$
+
+Think of each embedding, $\mathbf u$ and $\mathbf v$, as an arrow from the origin. Only its direction carries meaning, so dividing by the two lengths $\lVert\mathbf u\rVert$ and $\lVert\mathbf v\rVert$ removes length, and what is left is the cosine of the angle $\gamma$ between the arrows. Geometrically it is the shadow one unit arrow casts on the other.
+
+Two messages that ask the same thing point the same way, so $\gamma$ is small and the cosine is close to 1. Unrelated messages point apart, and the cosine falls toward 0. A fixed cutoff is a cone around an arrow: everything inside counts as close.
+
+</div>
+
+<Motion
+  name="cosine-animated"
+  still="topic-cosine"
+  width={392}
+  height={352}
+  alt="Animation: a tracked prompt about free carry-on bags is an arrow on the unit circle. A message about free cabin bags points almost the same way, at a small angle gamma, so the cosine is 0.97. Dropped onto the prompt arrow, the message's unit arrow casts a shadow of that length, read on a ruler from 0 to 1, and the value appears on a cosine scale from 0 to 1. Stretching the message arrow to 1.55 times its length and shrinking it to 0.6 times leaves the cosine at 0.97. A message about hotels in Rome swings far away and its cosine falls to 0.34. A cone of cosine at least 0.85, 31.8 degrees either side of the prompt, marks what counts as close, and the 0.85 cut appears on the scale. Seven more messages appear around the circle, the ones inside the cone in the prompt's colour, and each drops onto the scale at its cosine: ranked by cosine, those past 0.85 are the candidates."
+  steps={[
+    { label: 'Two directions', at: 0, until: 3.0 },
+    { label: 'Angle', at: 3.2, until: 5.3 },
+    { label: 'Shadow', at: 5.5, until: 8.7 },
+    { label: 'Length', at: 8.9, until: 12.6 },
+    { label: 'Far message', at: 12.8, until: 15.6 },
+    { label: 'Cone', at: 15.8, until: 19.7 },
+    { label: 'Ranking', at: 19.9, until: 24.5 },
+  ]}
+/>
+</Split>
+
+The same measure runs through the methodology: it retrieves panel queries here, groups near-duplicate questions in step 4, and ranks panel messages as candidates when [matching](/docs/technical/matching).
+
+<Motion
+  name="clusters-animated"
+  still="topic-clusters"
+  width={772}
+  height={342}
+  alt="Animation: evidence arrives from three sources, panel queries, SEO keywords and People also ask questions. A relevance check drops evidence that does not belong to air travel, such as travel insurance and hotel deals. The remaining evidence groups into question areas by meaning. Inside the baggage area, several records that ask the same thing, such as carry-on fees, free cabin bags and which airlines charge for hand luggage, become one brand-neutral buyer question that cites them as evidence."
+  steps={[
+    { label: 'Evidence', at: 0, until: 2.2 },
+    { label: 'Relevance', at: 2.6, until: 4.6 },
+    { label: 'Question areas', at: 5.0, until: 8.2 },
+    { label: 'One question', at: 8.6, until: 13.6 },
+  ]}
+/>
+
+### 3. Keep relevant evidence
+
+A separate check reviews every collected record against the topic. The test is the likely answer: would it primarily address this category? Sharing a word, being popular or coming from a panel doesn't make a record relevant.
+
+| Candidate | Decision |
+|---|---|
+| Fees for a checked bag | Relevant: a decision within air travel |
+| Booking a flight with miles | Relevant |
+| Choosing travel insurance | Irrelevant: a different product |
+| Things to do in Lisbon | Adjacent: about the trip, not the flight |
+
+If no relevant evidence survives, generation stops rather than stretching the category to fill a stage.
+
+### 4. Write the buyer questions
+
+A model writes one natural, brand-neutral question per distinct buyer intent, with its question area, funnel stage and the evidence it rests on. It may generalize observed wording but has to keep the intent. Wording variants of the same need merge; questions that need different answers stay separate. Near-duplicates are grouped by cosine similarity and collapsed, keeping the inventory to questions that add variation to the measured outcome. There is no target count; each question ends with a question mark and stays under 28 words.
+
+<Figure name="topic-grid" alt="A coverage map of the 40 buyer questions in the air travel topic: eight question areas as rows and the four funnel stages as columns, ten questions per stage. Each dot is one question. Two cells are empty and recorded as gaps: consideration questions about delays and cancellations, and purchase questions about seat comfort." />
+
+### 5. Review every question independently
+
+A second, separate review checks each question's relevance, usability and claimed source support. Support has to express the same buyer intent, not just the same category.
+
+| Review result | Default |
+|---|---|
+| Relevant, usable and supported | Included |
+| Relevant but unsupported | Excluded |
+| Adjacent | Excluded |
+| Irrelevant or unusable | Excluded |
+
+Excluded questions are kept with their reason, so the inventory can be audited. In the example, 59 drafted questions lead to 40 included ones: 8 adjacent, 7 unsupported and 4 irrelevant or unusable.
+
+### 6. Set the tracking variants and freeze
+
+Each included question becomes one or more tracked prompts. Where personas move the result, the question is tracked with the personas that matter for the topic; the set mixes short and long-tail wordings; situational rewordings are not added. A person reviews the inclusion decisions and stage labels, then the set is published and frozen for the reporting window. Changes go into a new version, so a changing question list never looks like a trend in demand.
+
+<Motion
+  name="filters-animated"
+  still="topic-slots"
+  width={772}
+  height={352}
+  alt="Animation: one buyer question, which airlines allow a free carry-on bag, becomes its tracked prompts. A short and a long-tail wording are kept. Persona variants for families, students and frequent business travelers are added because personas move the result. A situational rewording that asks the same thing in first person is not added, because phrasing style rarely changes the outcome. Every tracked prompt is run 10 times per period."
+  steps={[
+    { label: 'One question', at: 0, until: 1.6 },
+    { label: 'Short and long-tail', at: 1.9, until: 4.4 },
+    { label: 'Personas', at: 4.8, until: 7.8 },
+    { label: 'No rewordings', at: 8.2, until: 10.0 },
+    { label: '10 runs each', at: 10.3, until: 11.8 },
+  ]}
+/>
+
+## What comes out
+
+The result is one frozen prompt set per topic. Every prompt carries its question, question area, funnel stage, persona and wording form, so any later number can be broken down along those lines: impressions for loyalty-program questions, say, or for questions at the evaluation stage.
+
+<Callout title="What this doesn't tell you">
+A well-built prompt set says what to ask inside a topic, not how often each question is asked. That comes from [prompt volume](/docs/technical/matching). And covering the questions doesn't make the set representative of a population; that needs a separate sampling frame and weights.
+</Callout>

@@ -1,0 +1,58 @@
+---
+title: Quickstart
+description: A practical first pass for scoping and reporting AI search exposure.
+---
+
+This guide is a planning checklist, not a claim that a complete measurement product or universal standard exists. Begin with a narrow, reproducible question and keep the exposure estimate separate from business impact.
+
+## 1. Declare the estimand
+
+Write down the category and scope before collecting data:
+
+- **Population:** country/region, eligible audience, and the behavior being counted (messages, not people).
+- **Surface and period:** answer engine or product surface, dates, locale, and weekly or monthly reporting calendar.
+- **Inventory:** versioned set of buyer questions and inclusion/exclusion rules.
+- **Brand and labels:** exact brand/entity variants, recommendation and mention definitions, sentiment policy.
+
+A change in any of these can change the quantity being estimated. Preserve versions rather than silently rewriting history.
+
+## 2. Map the questions
+
+Build a category taxonomy from customer language and relevant query sources. Write canonical questions with crisp inclusion and exclusion examples. Distinguish adjacent information needs. For example, a question about avoiding monthly account fees is not automatically a question about overdraft fees. Freeze the inventory for the reporting window and test whether wording, audience, or context changes answer outcomes. See [topic mapping](./topic-mapping).
+
+## 3. Estimate demand
+
+Match eligible panel messages to the fixed inventory, verify intent, and assign each message to at most one question under a declared tie-break rule. Keep unmatched messages in the denominator. If panels are combined or calibrated, state whether targets describe people or messages, document support and weight diagnostics, and disclose assumptions about coverage and overlap. [Prompt volume](./prompt-volume) details the method and limitations.
+
+## 4. Score observed answers
+
+For each prompt and period, collect eligible, deduplicated answers under fixed conditions. Classify mutually exclusive states: recommendation, positive mention only, neutral mention only, negative mention only, unknown sentiment mention, or absence. Missing/unobserved answers are not absences. Set mention credits in advance and publish them.
+
+## 5. Compute the exposure series
+
+For prompt $k$ and period $p$:
+
+$$
+C_{kp}=R_{kp}+\alpha_+P_{kp}+\alpha_0N_{kp},
+\qquad
+U_{gp}=\sum_{k}\widehat V_{kp}\,C_{kp}.
+$$
+
+$C_{kp}$ is the brand score. $R$, $P$ and $N$ are the recommendation, positive mention-only and neutral mention-only rates, $\alpha_+$ and $\alpha_0$ the positive and neutral mention credits, $\widehat V_{kp}$ the estimated volume, and $U_{gp}$ the AI Search Impressions for category $g$, summed over its prompts.
+
+Recommendation gets full credit; negative, unknown, and absent states get zero in this formulation. Recommendation is not also counted as a mention-only event. See [AI Search Impressions](./ai-search-impressions) for smoothing, weekly allocation, and reporting details.
+
+## 6. Validate, then interpret
+
+Report scope, inventory fingerprint, source coverage, prompt and answer counts, matching/labeling rules, missingness, calibration diagnostics, and sensitivity to plausible assumptions. An estimated exposure series may be tested in an MMM; its coefficient is not automatically causal. Controlled incrementality tests are a distinct research path. Observed GA4/UTM/referral data can describe attributed visits, not unclicked exposure. Avoid converting exposure to revenue with unsupported equivalence assumptions.
+
+## Minimum reporting table
+
+| Field | Example of what to disclose |
+| --- | --- |
+| Scope | Market, surface, dates, locale, audience |
+| Inventory | Version, category, prompt count, overlap policy |
+| Demand | Panel sources, matching and review design, population target, total-volume scenario |
+| Answers | Collection conditions, counts, labels, missing-data treatment |
+| Output | Impressions by period, calendar, scoring weights, smoothing and uncertainty |
+| Interpretation | Measurement path, controls, limitations, causal status |
